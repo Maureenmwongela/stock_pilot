@@ -1,6 +1,7 @@
 class User < ApplicationRecord
     has_many :businesses, dependent: :destroy
     has_secure_password
+    validates :password, length: { minimum: 8 }, allow_nil: true
 
     before_validation :normalize_email
 

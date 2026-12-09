@@ -10,13 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_08_204411) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_09_193619) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
   create_table "businesses", force: :cascade do |t|
-    t.string "name"
-    t.string "business_type"
+    t.string "name", null: false
+    t.string "business_type", null: false
     t.string "phone"
     t.string "email"
     t.text "address"
@@ -27,35 +27,42 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_08_204411) do
   end
 
   create_table "categories", force: :cascade do |t|
-    t.string "name"
+    t.string "name", null: false
     t.bigint "business_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index "business_id, lower((name)::text)", name: "index_categories_on_business_and_lower_name", unique: true
     t.index ["business_id"], name: "index_categories_on_business_id"
   end
 
   create_table "products", force: :cascade do |t|
-    t.string "name"
-    t.string "sku"
+    t.string "name", null: false
+    t.string "sku", null: false
     t.text "description"
-    t.decimal "cost_price"
-    t.decimal "selling_price"
-    t.integer "quantity"
-    t.integer "low_stock_threshold"
+    t.decimal "cost_price", null: false
+    t.decimal "selling_price", null: false
+    t.integer "quantity", null: false
+    t.integer "low_stock_threshold", null: false
     t.bigint "business_id", null: false
     t.bigint "category_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index "business_id, lower((sku)::text)", name: "index_products_on_business_and_lower_sku", unique: true
     t.index ["business_id"], name: "index_products_on_business_id"
     t.index ["category_id"], name: "index_products_on_category_id"
+    t.check_constraint "cost_price >= 0::numeric", name: "products_cost_price_nonnegative"
+    t.check_constraint "low_stock_threshold >= 0", name: "products_low_stock_threshold_nonnegative"
+    t.check_constraint "quantity >= 0", name: "products_quantity_nonnegative"
+    t.check_constraint "selling_price >= 0::numeric", name: "products_selling_price_nonnegative"
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "name"
-    t.string "email"
-    t.string "password_digest"
+    t.string "name", null: false
+    t.string "email", null: false
+    t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
   end
 
   add_foreign_key "businesses", "users"

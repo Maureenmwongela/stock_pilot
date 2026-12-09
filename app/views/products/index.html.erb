@@ -1,9 +1,13 @@
+
 <div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:20px;color:#172033;">
 
   <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
     <div>
       <h1 style="color:#176b55;"><%= @business.name %> — Products</h1>
       <p style="color:#687386;">Manage your business inventory.</p>
+      <p style="color:#b91c1c;font-weight:700;">
+        <%= @low_stock_products_count %> product(s) need restocking.
+      </p>
     </div>
 
     <div>
@@ -15,6 +19,35 @@
           business_dashboard_path(@business),
           style: "margin-left:8px;color:#176b55;text-decoration:none;font-weight:600;" %>
     </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div style="margin-top:25px;">
+    <%= form_with url: business_products_path(@business),
+                  method: :get,
+                  local: true,
+                  style: "display:flex;gap:10px;flex-wrap:wrap;" do |form| %>
+
+      <%= form.text_field :search,
+          value: params[:search],
+          placeholder: "Search by product name or SKU...",
+          style: "flex:1;min-width:220px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+
+      <%= form.select :filter,
+          options_for_select(
+            [["All Products", ""], ["Low Stock Only", "low_stock"]],
+            params[:filter]
+          ),
+          {},
+          style: "padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+
+      <%= form.submit "Apply",
+          style: "padding:12px 20px;background:#176b55;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:700;" %>
+
+      <%= link_to "Clear",
+          business_products_path(@business),
+          style: "padding:12px 16px;color:#176b55;text-decoration:none;border:1px solid #176b55;border-radius:8px;" %>
+    <% end %>
   </div>
 
   <% if @products.any? %>
@@ -40,11 +73,33 @@
                     business_product_path(@business, product),
                     style: "color:#176b55;text-decoration:none;" %>
               </td>
+
               <td style="padding:14px;"><%= product.sku %></td>
+
               <td style="padding:14px;"><%= product.category.name %></td>
-              <td style="padding:14px;">KES <%= number_with_precision(product.cost_price, precision: 2) %></td>
-              <td style="padding:14px;">KES <%= number_with_precision(product.selling_price, precision: 2) %></td>
-              <td style="padding:14px;"><%= product.quantity %></td>
+
+              <td style="padding:14px;">
+                KES <%= number_with_precision(product.cost_price, precision: 2) %>
+              </td>
+
+              <td style="padding:14px;">
+                KES <%= number_with_precision(product.selling_price, precision: 2) %>
+              </td>
+
+              <td style="padding:14px;">
+                <strong><%= product.quantity %></strong>
+
+                <% if product.quantity <= product.low_stock_threshold %>
+                  <span style="display:inline-block;margin-left:6px;padding:4px 8px;background:#fee2e2;color:#b91c1c;border-radius:5px;font-size:12px;font-weight:700;">
+                    Low Stock
+                  </span>
+                <% else %>
+                  <span style="display:inline-block;margin-left:6px;padding:4px 8px;background:#dcfce7;color:#166534;border-radius:5px;font-size:12px;font-weight:700;">
+                    In Stock
+                  </span>
+                <% end %>
+              </td>
+
               <td style="padding:14px;white-space:nowrap;">
                 <%= link_to "Edit",
                     edit_business_product_path(@business, product),
@@ -61,10 +116,13 @@
         </tbody>
       </table>
     </div>
+
   <% else %>
     <div style="margin-top:25px;padding:30px;background:#f8fafc;border-radius:12px;text-align:center;">
-      <h3>No products registered yet</h3>
-      <p style="color:#687386;">Start by adding your first product to this business.</p>
+      <h3>No products found</h3>
+      <p style="color:#687386;">
+        No products match your search or selected filter.
+      </p>
     </div>
   <% end %>
 

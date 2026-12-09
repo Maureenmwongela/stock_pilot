@@ -27,6 +27,7 @@
     <p><strong>Cost Price:</strong> KES <%= number_with_precision(@product.cost_price, precision: 2) %></p>
     <p><strong>Selling Price:</strong> KES <%= number_with_precision(@product.selling_price, precision: 2) %></p>
     <p><strong>Available Quantity:</strong> <%= @product.quantity %></p>
+    <p><strong>Stock Value:</strong> KES <%= number_with_precision(@product.cost_price * @product.quantity, precision: 2) %></p>
     <p><strong>Low Stock Alert Level:</strong> <%= @product.low_stock_threshold %></p>
 
     <% if @product.quantity <= @product.low_stock_threshold %>

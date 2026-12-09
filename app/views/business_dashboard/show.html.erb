@@ -20,29 +20,24 @@
 
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px;">
 
-    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-      <h3 style="color:#176b55;">Products</h3>
-      <p style="font-size:30px;font-weight:800;margin:10px 0;">0</p>
-      <p style="color:#687386;">Products registered</p>
-    </div>
+  <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+    <h3 style="color:#176b55;">Products</h3>
+    <p style="font-size:30px;font-weight:800;margin:10px 0;">
+      <%= @products_count %>
+    </p>
+    <p style="color:#687386;">Products registered</p>
+  </div>
 
-    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-      <h3 style="color:#176b55;">Today's Sales</h3>
-      <p style="font-size:30px;font-weight:800;margin:10px 0;">KES 0</p>
-      <p style="color:#687386;">Sales recorded today</p>
-    </div>
 
-    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-      <h3 style="color:#176b55;">Suppliers</h3>
-      <p style="font-size:30px;font-weight:800;margin:10px 0;">0</p>
-      <p style="color:#687386;">Registered suppliers</p>
-    </div>
 
-    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-      <h3 style="color:#176b55;">Expenses</h3>
-      <p style="font-size:30px;font-weight:800;margin:10px 0;">KES 0</p>
-      <p style="color:#687386;">Expenses recorded today</p>
-    </div>
+  <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+    <h3 style="color:#176b55;">Low Stock</h3>
+    <p style="font-size:30px;font-weight:800;margin:10px 0;">
+      <%= @low_stock_products_count %>
+    </p>
+    <p style="color:#687386;">Products needing restocking</p>
+  </div>
+
 
   </div>
 
@@ -62,27 +57,29 @@
     </div>
   </div>
 
+  <!-- Product Inventory -->
+  <div style="margin-top:25px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+      <div>
+        <h2 style="margin-top:0;color:#172033;">Product Inventory</h2>
+        <p style="color:#687386;margin-bottom:0;">
+          Register products, manage prices and monitor stock levels.
+        </p>
+      </div>
+
+      <%= link_to "Manage Products →",
+          business_products_path(@business),
+          style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+    </div>
+  </div>
+
+  <!-- Getting Started -->
   <div style="margin-top:35px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
     <h2>Getting Started</h2>
     <p style="color:#687386;line-height:1.7;">
       Your business workspace is ready. Start by creating product categories.
-      Next, we'll add product management, inventory tracking, sales,
-      suppliers and financial reports.
+      Next, we'll add inventory tracking, sales, suppliers and financial reports.
     </p>
   </div>
 
-</div>
-<div style="margin-top:25px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-    <div>
-      <h2 style="margin-top:0;color:#172033;">Product Inventory</h2>
-      <p style="color:#687386;margin-bottom:0;">
-        Register products, manage prices and monitor stock levels.
-      </p>
-    </div>
-
-    <%= link_to "Manage Products →",
-        business_products_path(@business),
-        style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
-  </div>
 </div>

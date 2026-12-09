@@ -18,7 +18,7 @@ class CategoriesController < ApplicationController
       redirect_to business_categories_path(@business),
                   notice: "Category created successfully."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

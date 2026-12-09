@@ -38,4 +38,29 @@ class CategoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to business_categories_path(@business)
   end
+
+  test "should not access another user's categories" do
+    get business_categories_path(businesses(:two))
+
+    assert_response :not_found
+  end
+
+  test "should not delete another business's category" do
+    assert_no_difference("Category.count") do
+      delete business_category_path(@business, categories(:two))
+    end
+
+    assert_response :not_found
+  end
+
+  test "should not delete a category that contains products" do
+    assert_no_difference("Category.count") do
+      delete business_category_path(@business, @category)
+    end
+
+    assert_redirected_to business_categories_path(@business)
+    assert_equal "Cannot delete record because dependent products exist",
+                 flash[:alert]
+  end
+
 end

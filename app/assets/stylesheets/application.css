@@ -13,3 +13,39 @@
  *= require_tree .
  *= require_self
  */
+
+/* StockPilot Global Styles */
+
+* {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    color: #172033;
+    background: #f5f7fb;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid #176b55;
+    outline-offset: 2px;
+  }
+
+  button,
+  input[type="submit"] {
+    cursor: pointer;
+  }

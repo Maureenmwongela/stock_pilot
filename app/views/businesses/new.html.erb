@@ -30,12 +30,12 @@
 
     <div style="margin-bottom: 20px;">
       <%= form.label :phone, "Phone Number", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.telephone_field :phone, placeholder: "Business phone number", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+      <%= form.telephone_field :phone, autocomplete: "tel", placeholder: "Business phone number", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
     </div>
 
     <div style="margin-bottom: 20px;">
       <%= form.label :email, "Business Email", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.email_field :email, placeholder: "business@example.com", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+      <%= form.email_field :email, autocomplete: "email", placeholder: "business@example.com", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
     </div>
 
     <div style="margin-bottom: 25px;">

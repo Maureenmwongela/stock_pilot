@@ -20,7 +20,13 @@
   <% if @categories.any? %>
     <% @categories.each do |category| %>
       <div style="padding:18px;margin-bottom:12px;background:white;border:1px solid #e2e8f0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
-        <strong><%= category.name %></strong>
+      <div>
+      <strong><%= category.name %></strong>
+      <p style="margin:5px 0 0;color:#64748b;font-size:13px;">
+        <%= pluralize(category.products.count, "product") %>
+      </p>
+    </div>
+
 
         <%= button_to "Delete",
             business_category_path(@business, category),

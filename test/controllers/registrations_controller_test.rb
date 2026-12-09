@@ -1,12 +1,14 @@
+
 require "test_helper"
 
 class RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "should get registration page" do
     get register_path
+
     assert_response :success
   end
 
-  test "should create user" do
+  test "should create user and sign them in" do
     assert_difference("User.count", 1) do
       post register_path, params: {
         user: {
@@ -18,6 +20,71 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_response :redirect
+    user = User.find_by(email: "newuser@example.com")
+
+    assert_redirected_to root_path
+    assert_equal user.id, session[:user_id]
+  end
+
+  test "should reject passwords shorter than 8 characters" do
+    assert_no_difference("User.count") do
+      post register_path, params: {
+        user: {
+          name: "Short Password User",
+          email: "short@example.com",
+          password: "short",
+          password_confirmation: "short"
+        }
+      }
+    end
+
+    assert_response :unprocessable_content
+  end
+
+  test "should reject duplicate email addresses regardless of case" do
+    existing_user = users(:one)
+
+    assert_no_difference("User.count") do
+      post register_path, params: {
+        user: {
+          name: "Duplicate User",
+          email: existing_user.email.upcase,
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }
+    end
+
+    assert_response :unprocessable_content
+  end
+
+  test "should reject mismatched password confirmation" do
+    assert_no_difference("User.count") do
+      post register_path, params: {
+        user: {
+          name: "Mismatch User",
+          email: "mismatch@example.com",
+          password: "password123",
+          password_confirmation: "different123"
+        }
+      }
+    end
+
+    assert_response :unprocessable_content
+  end
+
+  test "should reject invalid email addresses" do
+    assert_no_difference("User.count") do
+      post register_path, params: {
+        user: {
+          name: "Invalid Email User",
+          email: "not-an-email",
+          password: "password123",
+          password_confirmation: "password123"
+        }
+      }
+    end
+
+    assert_response :unprocessable_content
   end
 end

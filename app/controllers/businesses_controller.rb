@@ -11,7 +11,7 @@ class BusinessesController < ApplicationController
     if @business.save
       redirect_to root_path, notice: "Your business has been registered successfully."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 

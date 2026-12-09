@@ -12,8 +12,8 @@ one:
   category: one
 
 two:
-  name: MyString
-  sku: MyString
+  name: Other Business Product
+  sku: OTHER-BUSINESS-001
   description: MyText
   cost_price: 9.99
   selling_price: 9.99
