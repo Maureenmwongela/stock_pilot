@@ -1,0 +1,88 @@
+
+<div style="font-family:Inter,Arial,sans-serif;background:#f5f7fb;min-height:100vh;padding:35px 7%;color:#172033;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+    <div>
+      <h1 style="font-size:32px;margin-bottom:8px;"><%= @business.name %></h1>
+      <p style="color:#687386;margin-top:0;">
+        <%= @business.business_type %> · Business Dashboard
+      </p>
+    </div>
+
+    <%= link_to "← My Businesses", root_path,
+        style: "padding:12px 18px;background:white;color:#176b55;border:1px solid #dce5e1;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  </div>
+
+  <div style="margin-top:35px;">
+    <h2 style="font-size:22px;">Business Overview</h2>
+    <p style="color:#687386;">Your business management workspace.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px;">
+
+    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+      <h3 style="color:#176b55;">Products</h3>
+      <p style="font-size:30px;font-weight:800;margin:10px 0;">0</p>
+      <p style="color:#687386;">Products registered</p>
+    </div>
+
+    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+      <h3 style="color:#176b55;">Today's Sales</h3>
+      <p style="font-size:30px;font-weight:800;margin:10px 0;">KES 0</p>
+      <p style="color:#687386;">Sales recorded today</p>
+    </div>
+
+    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+      <h3 style="color:#176b55;">Suppliers</h3>
+      <p style="font-size:30px;font-weight:800;margin:10px 0;">0</p>
+      <p style="color:#687386;">Registered suppliers</p>
+    </div>
+
+    <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+      <h3 style="color:#176b55;">Expenses</h3>
+      <p style="font-size:30px;font-weight:800;margin:10px 0;">KES 0</p>
+      <p style="color:#687386;">Expenses recorded today</p>
+    </div>
+
+  </div>
+
+  <!-- Category Management -->
+  <div style="margin-top:30px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+      <div>
+        <h2 style="margin-top:0;color:#172033;">Product Categories</h2>
+        <p style="color:#687386;margin-bottom:0;">
+          Organise your products into categories such as Groceries, Electronics and Clothing.
+        </p>
+      </div>
+
+      <%= link_to "Manage Categories →",
+          business_categories_path(@business),
+          style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+    </div>
+  </div>
+
+  <div style="margin-top:35px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+    <h2>Getting Started</h2>
+    <p style="color:#687386;line-height:1.7;">
+      Your business workspace is ready. Start by creating product categories.
+      Next, we'll add product management, inventory tracking, sales,
+      suppliers and financial reports.
+    </p>
+  </div>
+
+</div>
+<div style="margin-top:25px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+    <div>
+      <h2 style="margin-top:0;color:#172033;">Product Inventory</h2>
+      <p style="color:#687386;margin-bottom:0;">
+        Register products, manage prices and monitor stock levels.
+      </p>
+    </div>
+
+    <%= link_to "Manage Products →",
+        business_products_path(@business),
+        style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  </div>
+</div>

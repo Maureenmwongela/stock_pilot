@@ -1,0 +1,37 @@
+<div style="max-width:900px;margin:40px auto;padding:20px;">
+  <h1 style="color:#176b55;">
+    <%= @business.name %> — Categories
+  </h1>
+
+  <p style="color:#64748b;">
+    Manage the product categories for this business.
+  </p>
+
+  <div style="margin:25px 0;">
+    <%= link_to "Add New Category",
+        new_business_category_path(@business),
+        style: "display:inline-block;padding:12px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+
+    <%= link_to "Back to Business Dashboard",
+        business_dashboard_path(@business),
+        style: "margin-left:10px;color:#176b55;text-decoration:none;font-weight:600;" %>
+  </div>
+
+  <% if @categories.any? %>
+    <% @categories.each do |category| %>
+      <div style="padding:18px;margin-bottom:12px;background:white;border:1px solid #e2e8f0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
+        <strong><%= category.name %></strong>
+
+        <%= button_to "Delete",
+            business_category_path(@business, category),
+            method: :delete,
+            data: { turbo_confirm: "Are you sure you want to delete this category?" },
+            style: "padding:8px 14px;background:#dc2626;color:white;border:0;border-radius:6px;cursor:pointer;" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p style="padding:25px;background:#f8fafc;border-radius:10px;color:#64748b;">
+      No categories have been created yet.
+    </p>
+  <% end %>
+</div>

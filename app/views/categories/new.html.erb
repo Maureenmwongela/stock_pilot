@@ -1,0 +1,36 @@
+<div style="max-width:600px;margin:40px auto;padding:30px;background:white;border:1px solid #e2e8f0;border-radius:12px;">
+  <h1 style="color:#176b55;">Add a Category</h1>
+
+  <p style="color:#64748b;">
+    Business: <strong><%= @business.name %></strong>
+  </p>
+
+  <% if @category.errors.any? %>
+    <div style="padding:15px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+      <% @category.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: [@business, @category] do |form| %>
+    <div style="margin-bottom:20px;">
+      <%= form.label :name, "Category Name",
+          style: "display:block;margin-bottom:8px;font-weight:700;" %>
+
+      <%= form.text_field :name,
+          placeholder: "e.g. Electronics, Groceries, Clothing",
+          required: true,
+          style: "width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+    </div>
+
+    <%= form.submit "Save Category",
+        style: "padding:12px 22px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+  <% end %>
+
+  <p style="margin-top:20px;">
+    <%= link_to "Back to Categories",
+        business_categories_path(@business),
+        style: "color:#176b55;text-decoration:none;font-weight:600;" %>
+  </p>
+</div>

@@ -1,0 +1,29 @@
+
+<div style="max-width:450px;margin:70px auto;padding:35px;background:white;border:1px solid #e5e7eb;border-radius:14px;font-family:Arial,sans-serif;">
+  <h1 style="color:#176b55;margin-bottom:8px;">Welcome back</h1>
+  <p style="color:#64748b;margin-bottom:28px;">Sign in to your StockPilot account.</p>
+
+  <% if flash[:alert] %>
+    <div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+
+  <%= form_with url: login_path do |form| %>
+    <div style="margin-bottom:20px;">
+      <%= form.label :email, "Email address" %>
+      <%= form.email_field :email, required: true, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <%= form.label :password %>
+      <%= form.password_field :password, required: true, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <%= form.submit "Log In", style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer;" %>
+  <% end %>
+
+  <p style="margin-top:22px;color:#64748b;">
+    Don't have an account? <%= link_to "Create one", register_path, style: "color:#176b55;font-weight:bold;" %>
+  </p>
+</div>

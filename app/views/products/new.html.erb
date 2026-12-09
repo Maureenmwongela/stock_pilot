@@ -1,0 +1,93 @@
+<div style="max-width:750px;margin:40px auto;padding:30px;background:white;border:1px solid #e2e8f0;border-radius:12px;font-family:Inter,Arial,sans-serif;color:#172033;">
+
+  <h1 style="color:#176b55;">Add New Product</h1>
+  <p style="color:#64748b;">Business: <strong><%= @business.name %></strong></p>
+
+  <% if @product.errors.any? %>
+    <div style="padding:15px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+      <% @product.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @categories.empty? %>
+    <div style="padding:15px;background:#fef3c7;color:#92400e;border-radius:8px;">
+      You need to create a product category before adding products.
+
+      <%= link_to "Create Category",
+          new_business_category_path(@business),
+          style: "color:#176b55;font-weight:700;" %>
+    </div>
+  <% else %>
+
+    <%= form_with model: [@business, @product] do |form| %>
+
+      <div style="margin-bottom:18px;">
+        <%= form.label :name, "Product Name" %>
+        <%= form.text_field :name, required: true,
+            style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <%= form.label :sku, "Product SKU / Code" %>
+        <%= form.text_field :sku, required: true,
+            placeholder: "e.g. ELEC001",
+            style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <%= form.label :category_id, "Category" %>
+        <%= form.collection_select :category_id, @categories, :id, :name,
+            { prompt: "Select a category" },
+            { required: true, style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:white;" } %>
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <%= form.label :description, "Description" %>
+        <%= form.text_area :description, rows: 3,
+            style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;">
+
+        <div>
+          <%= form.label :cost_price, "Cost Price (KES)" %>
+          <%= form.number_field :cost_price, step: "0.01", min: 0, required: true,
+              style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+        </div>
+
+        <div>
+          <%= form.label :selling_price, "Selling Price (KES)" %>
+          <%= form.number_field :selling_price, step: "0.01", min: 0, required: true,
+              style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+        </div>
+
+        <div>
+          <%= form.label :quantity, "Opening Stock Quantity" %>
+          <%= form.number_field :quantity, min: 0, step: 1, required: true,
+              style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+        </div>
+
+        <div>
+          <%= form.label :low_stock_threshold, "Low Stock Alert Level" %>
+          <%= form.number_field :low_stock_threshold, min: 0, step: 1, required: true,
+              value: @product.low_stock_threshold || 5,
+              style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+        </div>
+
+      </div>
+
+      <div style="margin-top:25px;">
+        <%= form.submit "Save Product",
+            style: "padding:13px 24px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+
+        <%= link_to "Cancel",
+            business_products_path(@business),
+            style: "margin-left:12px;color:#64748b;text-decoration:none;" %>
+      </div>
+
+    <% end %>
+  <% end %>
+
+</div>

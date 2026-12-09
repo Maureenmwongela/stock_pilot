@@ -1,0 +1,9 @@
+one:
+  name: Test User
+  email: test@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+
+two:
+  name: Other User
+  email: other@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>

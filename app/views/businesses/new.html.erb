@@ -1,0 +1,53 @@
+```erb
+<div style="max-width: 650px; margin: 50px auto; padding: 35px; background: white; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.06);">
+  <h1 style="font-size: 28px; color: #172554; margin-bottom: 8px;">Register Your Business</h1>
+
+  <p style="color: #64748b; margin-bottom: 30px;">
+    Add your business to StockPilot to start managing your operations.
+  </p>
+
+  <% if @business.errors.any? %>
+    <div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+      <strong>Please correct the following errors:</strong>
+      <ul>
+        <% @business.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @business, local: true do |form| %>
+    <div style="margin-bottom: 20px;">
+      <%= form.label :name, "Business Name", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.text_field :name, required: true, placeholder: "e.g. Maureen's Retail Shop", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <%= form.label :business_type, "Business Type", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.select :business_type, options_for_select(Business::BUSINESS_TYPES, @business.business_type), { prompt: "Select business type" }, { required: true, style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" } %>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <%= form.label :phone, "Phone Number", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.telephone_field :phone, placeholder: "Business phone number", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <%= form.label :email, "Business Email", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.email_field :email, placeholder: "business@example.com", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom: 25px;">
+      <%= form.label :address, "Business Address", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.text_area :address, rows: 3, placeholder: "Enter your business location", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+    </div>
+
+    <%= form.submit "Register Business", style: "width:100%; padding:14px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" %>
+  <% end %>
+
+  <div style="margin-top:20px; text-align:center;">
+    <%= link_to "Back to Home", root_path, style: "color:#2563eb; text-decoration:none;" %>
+  </div>
+</div>
+```

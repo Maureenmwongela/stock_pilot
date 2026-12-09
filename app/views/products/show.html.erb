@@ -1,0 +1,57 @@
+<div style="font-family:Inter,Arial,sans-serif;max-width:900px;margin:40px auto;padding:25px;color:#172033;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+    <div>
+      <h1 style="color:#176b55;"><%= @product.name %></h1>
+      <p style="color:#687386;"><%= @business.name %> — Product Details</p>
+    </div>
+
+    <%= link_to "← Back to Products",
+        business_products_path(@business),
+        style: "padding:12px 18px;background:#f1f5f9;color:#176b55;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  </div>
+
+  <div style="margin-top:25px;background:white;padding:30px;border:1px solid #e2e8f0;border-radius:13px;">
+
+    <h2 style="color:#176b55;">Product Information</h2>
+
+    <p><strong>Product Name:</strong> <%= @product.name %></p>
+    <p><strong>SKU / Code:</strong> <%= @product.sku %></p>
+    <p><strong>Category:</strong> <%= @product.category.name %></p>
+    <p><strong>Description:</strong> <%= @product.description.presence || "No description provided" %></p>
+
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0;">
+
+    <h2 style="color:#176b55;">Pricing and Stock</h2>
+
+    <p><strong>Cost Price:</strong> KES <%= number_with_precision(@product.cost_price, precision: 2) %></p>
+    <p><strong>Selling Price:</strong> KES <%= number_with_precision(@product.selling_price, precision: 2) %></p>
+    <p><strong>Available Quantity:</strong> <%= @product.quantity %></p>
+    <p><strong>Low Stock Alert Level:</strong> <%= @product.low_stock_threshold %></p>
+
+    <% if @product.quantity <= @product.low_stock_threshold %>
+      <p style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;font-weight:700;">
+        Low Stock Alert: This product needs restocking.
+      </p>
+    <% else %>
+      <p style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;font-weight:700;">
+        Stock Level: Healthy
+      </p>
+    <% end %>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;">
+
+      <%= link_to "Edit Product",
+          edit_business_product_path(@business, @product),
+          style: "padding:13px 22px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+
+      <%= button_to "Delete Product",
+          business_product_path(@business, @product),
+          method: :delete,
+          data: { turbo_confirm: "Are you sure you want to delete this product?" },
+          style: "padding:13px 22px;background:#dc2626;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+
+    </div>
+
+  </div>
+</div>

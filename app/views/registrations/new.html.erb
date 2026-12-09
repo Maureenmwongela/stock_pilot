@@ -1,0 +1,41 @@
+
+<div style="max-width:480px;margin:60px auto;padding:35px;background:white;border:1px solid #e5e7eb;border-radius:14px;font-family:Arial,sans-serif;">
+  <h1 style="color:#176b55;margin-bottom:8px;">Create your StockPilot account</h1>
+  <p style="color:#64748b;margin-bottom:28px;">Get started with smarter business management.</p>
+
+  <% if @user.errors.any? %>
+    <div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+      <% @user.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, url: register_path do |form| %>
+    <div style="margin-bottom:18px;">
+      <%= form.label :name, "Full name" %>
+      <%= form.text_field :name, required: true, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <%= form.label :email, "Email address" %>
+      <%= form.email_field :email, required: true, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <%= form.label :password %>
+      <%= form.password_field :password, required: true, minlength: 8, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <%= form.label :password_confirmation, "Confirm password" %>
+      <%= form.password_field :password_confirmation, required: true, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+    </div>
+
+    <%= form.submit "Create Account", style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer;" %>
+  <% end %>
+
+  <p style="margin-top:22px;color:#64748b;">
+    Already have an account? <%= link_to "Log in", login_path, style: "color:#176b55;font-weight:bold;" %>
+  </p>
+</div>
