@@ -64,10 +64,16 @@
         </div>
 
         <div>
-          <%= form.label :quantity, "Opening Stock Quantity" %>
-          <%= form.number_field :quantity, min: 0, step: 1, required: true,
-              style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
-        </div>
+        <div>
+        <%= form.label :quantity, "Opening Stock Quantity" %>
+        <%= form.number_field :quantity, min: 0, step: 1, required: true,
+            style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+
+        <p style="margin-top:6px;color:#64748b;font-size:13px;">
+          This is the stock currently available when adding the product.
+          It will automatically be recorded as the opening stock movement.
+        </p>
+      </div>
 
         <div>
           <%= form.label :low_stock_threshold, "Low Stock Alert Level" %>

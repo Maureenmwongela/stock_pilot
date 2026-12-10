@@ -1,3 +1,4 @@
+
 <div style="max-width:750px;margin:40px auto;padding:30px;background:white;border:1px solid #e2e8f0;border-radius:12px;font-family:Inter,Arial,sans-serif;color:#172033;">
 
   <h1 style="color:#176b55;">Edit Product</h1>
@@ -53,9 +54,18 @@
       </div>
 
       <div>
-        <%= form.label :quantity, "Available Quantity" %>
-        <%= form.number_field :quantity, min: 0, step: 1, required: true,
-            style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" %>
+        <label>Current Available Quantity</label>
+        <div style="padding:12px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;">
+          <strong><%= @product.quantity %></strong>
+        </div>
+        <small style="color:#64748b;">
+          Quantity can only be changed through stock movements.
+        </small>
+        <div style="margin-top:8px;">
+          <%= link_to "Manage Stock",
+              new_business_product_stock_movement_path(@business, @product),
+              style: "color:#176b55;font-weight:700;text-decoration:none;" %>
+        </div>
       </div>
 
       <div>

@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-    has_many :businesses, dependent: :destroy
+  has_many :businesses, dependent: :restrict_with_error
     has_secure_password
     validates :password, length: { minimum: 8 }, allow_nil: true
 

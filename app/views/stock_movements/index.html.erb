@@ -1,0 +1,80 @@
+
+<div style="max-width:1100px;margin:40px auto;padding:30px;background:white;border:1px solid #e2e8f0;border-radius:12px;">
+  <h1 style="color:#176b55;">Stock Movement History</h1>
+
+  <p style="color:#64748b;">
+    Product: <strong><%= @product.name %></strong>
+  </p>
+
+  <p style="color:#64748b;">
+    Current quantity: <strong><%= @product.quantity %></strong>
+  </p>
+
+  <div style="display:flex;gap:12px;margin:20px 0;">
+    <% unless @product.archived? %>
+      <%= link_to "Record Stock Movement",
+          new_business_product_stock_movement_path(@business, @product),
+          style: "background:#176b55;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;" %>
+    <% end %>
+
+    <%= link_to "Back to Product",
+        business_product_path(@business, @product),
+        style: "color:#176b55;text-decoration:none;padding:10px;" %>
+  </div>
+
+  <% if @stock_movements.any? %>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;text-align:left;">
+        <thead>
+          <tr style="background:#f1f5f9;">
+            <th style="padding:12px;">Date</th>
+            <th style="padding:12px;">Movement</th>
+            <th style="padding:12px;">Change</th>
+            <th style="padding:12px;">Previous</th>
+            <th style="padding:12px;">New Balance</th>
+            <th style="padding:12px;">Recorded By</th>
+            <th style="padding:12px;">Notes</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @stock_movements.each do |movement| %>
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:12px;white-space:nowrap;">
+                <%= l(movement.created_at, format: :long) %>
+              </td>
+
+              <td style="padding:12px;">
+                <%= movement.movement_type.humanize %>
+              </td>
+
+              <td style="padding:12px;font-weight:bold;color:<%= movement.quantity_change.positive? ? '#15803d' : '#b91c1c' %>;">
+                <%= movement.quantity_change.positive? ? "+" : "" %><%= movement.quantity_change %>
+              </td>
+
+              <td style="padding:12px;">
+                <%= movement.quantity_before %>
+              </td>
+
+              <td style="padding:12px;">
+                <strong><%= movement.quantity_after %></strong>
+              </td>
+
+              <td style="padding:12px;">
+                <%= movement.user&.name || "System / Historical Record" %>
+              </td>
+
+              <td style="padding:12px;">
+                <%= movement.notes.presence || "—" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p style="padding:20px;background:#f8fafc;border-radius:8px;color:#64748b;">
+      No stock movements have been recorded for this product.
+    </p>
+  <% end %>
+</div>

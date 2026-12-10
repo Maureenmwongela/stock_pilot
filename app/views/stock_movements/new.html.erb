@@ -1,0 +1,67 @@
+
+<div style="max-width:650px;margin:40px auto;padding:30px;background:white;border:1px solid #e2e8f0;border-radius:12px;">
+  <h1 style="color:#176b55;">Record Stock Movement</h1>
+
+  <p style="color:#64748b;">
+    Product: <strong><%= @product.name %></strong>
+  </p>
+
+  <p style="color:#64748b;">
+    Available quantity: <strong><%= @product.quantity %></strong>
+  </p>
+
+  <% if @stock_movement.errors.any? %>
+    <div style="padding:12px;margin-bottom:20px;background:#fee2e2;color:#991b1b;border-radius:8px;">
+      <% @stock_movement.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @stock_movement,
+      url: business_product_stock_movements_path(@business, @product),
+      local: true do |form| %>
+
+    <div style="margin-bottom:20px;">
+      <%= form.label :movement_type, "Movement Type" %>
+      <%= form.select :movement_type,
+          [
+            ["Stock Received", "received"],
+            ["Stock Sold", "sold"],
+            ["Damaged or Lost", "damaged"],
+            ["Stock Adjustment", "adjustment"]
+          ],
+          { prompt: "Select movement type" },
+          { required: true, style: "width:100%;padding:12px;margin-top:6px;" } %>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <%= label_tag "stock_movement_amount", "Quantity" %>
+      <%= number_field_tag "stock_movement[amount]",
+          params.dig(:stock_movement, :amount),
+          required: true,
+          step: 1,
+          style: "width:100%;padding:12px;margin-top:6px;" %>
+      <small style="color:#64748b;">
+        Enter a positive quantity for received, sold or damaged stock.
+        For adjustments, use a positive or negative number.
+      </small>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <%= form.label :notes, "Notes / Reason (Optional)" %>
+      <%= form.text_area :notes,
+          rows: 4,
+          style: "width:100%;padding:12px;margin-top:6px;" %>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;">
+      <%= form.submit "Record Movement",
+          style: "background:#176b55;color:white;padding:12px 20px;border:none;border-radius:8px;cursor:pointer;" %>
+
+      <%= link_to "Cancel",
+          business_product_path(@business, @product),
+          style: "color:#64748b;text-decoration:none;" %>
+    </div>
+  <% end %>
+</div>

@@ -64,24 +64,37 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should create product" do
+  test "should create product with an opening stock movement" do
     assert_difference("Product.count", 1) do
-      post business_products_path(@business), params: {
-        product: {
-          name: "New Test Product",
-          sku: "NEW-TEST-001",
-          description: "Test description",
-          cost_price: 100,
-          selling_price: 150,
-          quantity: 10,
-          low_stock_threshold: 2,
-          category_id: categories(:one).id
+      assert_difference("StockMovement.count", 1) do
+        post business_products_path(@business), params: {
+          product: {
+            name: "New Test Product",
+            sku: "NEW-TEST-001",
+            description: "Test description",
+            cost_price: 100,
+            selling_price: 150,
+            quantity: 10,
+            low_stock_threshold: 2,
+            category_id: categories(:one).id
+          }
         }
-      }
+      end
     end
 
     assert_redirected_to business_products_path(@business)
+
+    product = Product.find_by!(sku: "NEW-TEST-001")
+    movement = product.stock_movements.find_by!(movement_type: "opening_stock")
+
+    assert_equal 10, product.quantity
+    assert_equal 10, movement.quantity_change
+    assert_equal 0, movement.quantity_before
+    assert_equal 10, movement.quantity_after
+    assert_equal @user.id, movement.user_id
   end
+
+
 
   test "should show product" do
     get business_product_path(@business, @product)
@@ -101,6 +114,20 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to business_product_path(@business, @product)
     assert_equal "Updated Test Product", @product.reload.name
   end
+  test "should not allow stock quantity changes through product update" do
+    original_quantity = @product.quantity
+
+    patch business_product_path(@business, @product), params: {
+      product: {
+        name: "Updated Product",
+        quantity: original_quantity + 50
+      }
+    }
+
+    assert_redirected_to business_product_path(@business, @product)
+    assert_equal original_quantity, @product.reload.quantity
+    assert_equal "Updated Product", @product.name
+  end
 
   test "should destroy product" do
     assert_difference("Product.count", -1) do
@@ -109,7 +136,56 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to business_products_path(@business)
   end
+  test "should delete product with only opening stock movement" do
+  StockMovement.create!(
+    product: @product,
+    user: @user,
+    movement_type: "opening_stock",
+    quantity_change: @product.quantity,
+    quantity_before: 0,
+    quantity_after: @product.quantity,
+    notes: "Opening stock"
+  )
 
+  assert_difference("Product.count", -1) do
+    assert_difference("StockMovement.count", -1) do
+      delete business_product_path(@business, @product)
+    end
+  end
+
+  assert_redirected_to business_products_path(@business)
+end
+
+test "should prevent deletion when product has genuine stock activity" do
+  quantity_before = @product.quantity
+
+  Product.transaction do
+    @product.update!(quantity: quantity_before + 5)
+
+    StockMovement.create!(
+      product: @product,
+      user: @user,
+      movement_type: "received",
+      quantity_change: 5,
+      quantity_before: quantity_before,
+      quantity_after: quantity_before + 5,
+      notes: "Stock delivery"
+    )
+  end
+
+  movement = @product.stock_movements.find_by!(movement_type: "received")
+
+  assert_no_difference("Product.count") do
+    assert_no_difference("StockMovement.count") do
+      delete business_product_path(@business, @product)
+    end
+  end
+
+  assert_redirected_to business_product_path(@business, @product)
+  assert_equal quantity_before + 5, @product.reload.quantity
+  assert StockMovement.exists?(movement.id)
+  assert_not @product.archived?
+end
   test "should not access another user's business products" do
     get business_products_path(businesses(:two))
 
@@ -209,5 +285,54 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to login_path
   end
+  test "should archive product and hide it from active inventory" do
+    patch archive_business_product_path(@business, @product)
 
+    assert_redirected_to business_products_path(@business)
+    assert @product.reload.archived?
+
+    get business_products_path(@business)
+    assert_response :success
+    assert_select "td", text: @product.name, count: 0
+  end
+
+  test "should show archived products in archived inventory" do
+    @product.update!(archived_at: Time.current)
+
+    get archived_business_products_path(@business)
+
+    assert_response :success
+    assert_select "td", text: @product.name
+  end
+
+  test "should restore archived product to active inventory" do
+    @product.update!(archived_at: Time.current)
+
+    patch restore_business_product_path(@business, @product)
+
+    assert_redirected_to archived_business_products_path(@business)
+    assert_not @product.reload.archived?
+
+    get business_products_path(@business)
+    assert_response :success
+    assert_select "td", text: @product.name
+  end
+  test "should preserve stock history when archiving product" do
+    StockMovement.create!(
+      product: @product,
+      user: @user,
+      movement_type: "received",
+      quantity_change: 5,
+      quantity_before: 1,
+      quantity_after: 6,
+      notes: "Test delivery"
+    )
+    movement_count = @product.stock_movements.count
+    assert_no_difference("StockMovement.count") do
+      patch archive_business_product_path(@business, @product)
+    end
+
+    assert_equal movement_count, @product.stock_movements.count
+    assert @product.reload.archived?
+  end
 end

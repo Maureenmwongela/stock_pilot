@@ -1,0 +1,78 @@
+
+<div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:25px;color:#172033;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+    <div>
+      <h1 style="color:#176b55;">Archived Products</h1>
+      <p style="color:#64748b;">
+        <%= @business.name %> — Archived inventory
+      </p>
+    </div>
+
+    <%= link_to "← Back to Products",
+        business_products_path(@business),
+        style: "padding:12px 18px;background:#f1f5f9;color:#176b55;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  </div>
+
+  <div style="margin-top:25px;background:white;padding:25px;border:1px solid #e2e8f0;border-radius:13px;">
+
+    <% if @products.any? %>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;text-align:left;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="padding:14px;">Product</th>
+              <th style="padding:14px;">SKU</th>
+              <th style="padding:14px;">Category</th>
+              <th style="padding:14px;">Quantity</th>
+              <th style="padding:14px;">Archived On</th>
+              <th style="padding:14px;">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @products.each do |product| %>
+              <tr style="border-bottom:1px solid #e2e8f0;">
+                <td style="padding:14px;">
+                  <strong><%= product.name %></strong>
+                </td>
+
+                <td style="padding:14px;"><%= product.sku %></td>
+
+                <td style="padding:14px;">
+                  <%= product.category.name %>
+                </td>
+
+                <td style="padding:14px;">
+                  <%= product.quantity %>
+                </td>
+
+                <td style="padding:14px;white-space:nowrap;">
+                  <%= l(product.archived_at, format: :short) %>
+                </td>
+
+                <td style="padding:14px;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <%= link_to "View",
+                        business_product_path(@business, product),
+                        style: "color:#176b55;text-decoration:none;font-weight:700;" %>
+
+                    <%= button_to "Restore",
+                        restore_business_product_path(@business, product),
+                        method: :patch,
+                        style: "background:#176b55;color:white;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:700;" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p style="padding:20px;background:#f8fafc;border-radius:8px;color:#64748b;">
+        There are no archived products.
+      </p>
+    <% end %>
+
+  </div>
+</div>

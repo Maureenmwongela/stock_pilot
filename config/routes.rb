@@ -14,7 +14,18 @@ Rails.application.routes.draw do
 
     resources :products, only: [
       :index, :new, :create, :show, :edit, :update, :destroy
-    ]
+    ] do
+      collection do
+        get :archived
+      end
+
+      member do
+        patch :archive
+        patch :restore
+      end
+
+      resources :stock_movements, only: [:index, :new, :create]
+    end
   end
 
   get "businesses/:id/dashboard",

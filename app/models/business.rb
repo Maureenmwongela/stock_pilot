@@ -1,8 +1,7 @@
 class Business < ApplicationRecord
   belongs_to :user
   has_many :categories, dependent: :destroy
-  has_many :products, dependent: :destroy
-
+  has_many :products, dependent: :restrict_with_error
   BUSINESS_TYPES = [
     "Retail",
     "Supermarket",
