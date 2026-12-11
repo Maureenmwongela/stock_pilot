@@ -63,9 +63,13 @@ class StockMovementsController < ApplicationController
           @product.lock!
   
           if @product.archived?
+            @stock_movement.errors.add(
+              :base,
+              "Archived products cannot receive stock movements."
+            )
             raise ActiveRecord::Rollback
           end
-  
+
           quantity_before = @product.quantity
           quantity_after = quantity_before + quantity_change
   
@@ -110,9 +114,7 @@ class StockMovementsController < ApplicationController
     def set_business
       @business = current_user.businesses.find(params[:business_id])
     end
-  
     def set_product
       @product = @business.products.find(params[:product_id])
     end
   end
-  

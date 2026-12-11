@@ -7,7 +7,7 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
     get business_dashboard_path(businesses(:one))
 
     assert_response :success
-    assert_select "p", text: "1", count: 2
+    assert_select ".sp-stat-number", text: "1", count: 2
     assert_select "p", text: "Products registered"
     assert_select "p", text: "Products needing restocking"
   end

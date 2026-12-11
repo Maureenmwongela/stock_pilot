@@ -23,7 +23,8 @@ class BusinessesController < ApplicationController
       :business_type,
       :phone,
       :email,
-      :address
+      :address,
+      :logo
     )
   end
 end

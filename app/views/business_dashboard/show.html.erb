@@ -1,85 +1,317 @@
 
-<div style="font-family:Inter,Arial,sans-serif;background:#f5f7fb;min-height:100vh;padding:35px 7%;color:#172033;">
+<style>
+  .sp-dashboard {
+    font-family: Inter, Arial, sans-serif;
+    background: #f4f7f6;
+    min-height: 100vh;
+    padding: 35px 5%;
+    color: #172033;
+  }
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-    <div>
-      <h1 style="font-size:32px;margin-bottom:8px;"><%= @business.name %></h1>
-      <p style="color:#687386;margin-top:0;">
-        <%= @business.business_type %> · Business Dashboard
-      </p>
+  .sp-header {
+    background: linear-gradient(120deg, #124d3d, #18745a);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 25px rgba(23, 107, 85, 0.14);
+  }
+
+  .sp-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sp-logo {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+    background: white;
+    padding: 5px;
+    border-radius: 13px;
+  }
+
+  .sp-header h1 {
+    font-size: 27px;
+    margin: 0 0 7px;
+  }
+
+  .sp-header p {
+    margin: 0;
+    color: #d5eee5;
+  }
+
+  .sp-back {
+    background: white;
+    color: #176b55;
+    padding: 12px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-section-heading {
+    margin: 35px 0 18px;
+  }
+
+  .sp-section-heading h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+  }
+
+  .sp-muted {
+    color: #718096;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .sp-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .sp-stat {
+    background: white;
+    border: 1px solid #e8eeeb;
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 3px 12px rgba(20, 50, 40, 0.035);
+  }
+
+  .sp-stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 15px 0 4px;
+    color: #172033;
+  }
+
+  .sp-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+  }
+
+  .sp-action-card {
+    background: white;
+    border: 1px solid #e8eeeb;
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: 0 3px 12px rgba(20, 50, 40, 0.035);
+    display: flex;
+    flex-direction: column;
+    min-height: 190px;
+  }
+
+  .sp-action-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    background: #e8f5ef;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    margin-bottom: 15px;
+  }
+
+  .sp-action-card h3 {
+    margin: 0 0 9px;
+    font-size: 17px;
+  }
+
+  .sp-action-card p {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    flex-grow: 1;
+  }
+
+  .sp-action-link {
+    display: inline-block;
+    text-decoration: none;
+    background: #176b55;
+    color: white;
+    padding: 11px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .sp-action-link:hover {
+    background: #12513f;
+  }
+
+  .sp-secondary-link {
+    background: white;
+    color: #176b55;
+    border: 1px solid #176b55;
+  }
+
+  .sp-sales-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sp-guide {
+    margin-top: 35px;
+    padding: 30px;
+    background: linear-gradient(120deg, #e8f5ee, #f3f8f5);
+    border: 1px solid #d7e9df;
+    border-radius: 16px;
+  }
+
+  .sp-guide h2 {
+    margin: 0 0 12px;
+    color: #145640;
+    font-family: Georgia, serif;
+    font-size: 25px;
+  }
+
+  .sp-guide p {
+    color: #172033;
+    font-size: 15px;
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.9;
+    margin: 0;
+  }
+
+  .sp-footer {
+    margin-top: 30px;
+    padding: 22px 10px;
+    border-top: 1px solid #e1e9e5;
+    text-align: center;
+  }
+
+  .sp-footer p {
+    color: #718096;
+    font-size: 13px;
+    margin: 0 0 7px;
+  }
+
+  .sp-footer strong {
+    color: #176b55;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 600px) {
+    .sp-dashboard {
+      padding: 20px 15px;
+    }
+
+    .sp-header {
+      padding: 22px;
+    }
+
+    .sp-header h1 {
+      font-size: 21px;
+    }
+
+    .sp-logo {
+      width: 60px;
+      height: 60px;
+    }
+  }
+</style>
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div class="sp-brand">
+      <% if @business.logo.attached? %>
+        <%= image_tag @business.logo, class: "sp-logo" %>
+      <% end %>
+
+      <div>
+        <h1><%= @business.name %></h1>
+        <p><%= @business.business_type %> · Business Dashboard</p>
+      </div>
     </div>
 
-    <%= link_to "← My Businesses", root_path,
-        style: "padding:12px 18px;background:white;color:#176b55;border:1px solid #dce5e1;border-radius:8px;text-decoration:none;font-weight:700;" %>
+    <%= link_to "← My Businesses", businesses_path, class: "sp-back" %>
   </div>
 
-  <div style="margin-top:35px;">
-    <h2 style="font-size:22px;">Business Overview</h2>
-    <p style="color:#687386;">Your business management workspace.</p>
+  <div class="sp-section-heading">
+    <h2>Business Overview</h2>
+    <p class="sp-muted">A quick look at your inventory performance.</p>
   </div>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px;">
+  <div class="sp-stats">
+    <div class="sp-stat">
+      <div class="sp-stat-number"><%= @products_count %></div>
+      <p class="sp-muted">Products registered</p>
+    </div>
 
-  <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-    <h3 style="color:#176b55;">Products</h3>
-    <p style="font-size:30px;font-weight:800;margin:10px 0;">
-      <%= @products_count %>
-    </p>
-    <p style="color:#687386;">Products registered</p>
+    <div class="sp-stat">
+      <div class="sp-stat-number"><%= @low_stock_products_count %></div>
+      <p class="sp-muted">Products needing restocking</p>
+    </div>
   </div>
 
-
-
-  <div style="background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-    <h3 style="color:#176b55;">Low Stock</h3>
-    <p style="font-size:30px;font-weight:800;margin:10px 0;">
-      <%= @low_stock_products_count %>
-    </p>
-    <p style="color:#687386;">Products needing restocking</p>
+  <div class="sp-section-heading">
+    <h2>Manage Your Business</h2>
+    <p class="sp-muted">Choose an area to manage.</p>
   </div>
 
+  <div class="sp-actions">
 
-  </div>
-
-  <!-- Category Management -->
-  <div style="margin-top:30px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-      <div>
-        <h2 style="margin-top:0;color:#172033;">Product Categories</h2>
-        <p style="color:#687386;margin-bottom:0;">
-          Organise your products into categories such as Groceries, Electronics and Clothing.
-        </p>
-      </div>
-
+    <div class="sp-action-card">
+      <div class="sp-action-icon">🗂️</div>
+      <h3>Product Categories</h3>
+      <p>Organise products into categories such as groceries, electronics and clothing.</p>
       <%= link_to "Manage Categories →",
           business_categories_path(@business),
-          style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+          class: "sp-action-link" %>
     </div>
-  </div>
 
-  <!-- Product Inventory -->
-  <div style="margin-top:25px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-      <div>
-        <h2 style="margin-top:0;color:#172033;">Product Inventory</h2>
-        <p style="color:#687386;margin-bottom:0;">
-          Register products, manage prices and monitor stock levels.
-        </p>
-      </div>
-
-      <%= link_to "Manage Products →",
+    <div class="sp-action-card">
+      <div class="sp-action-icon">📋</div>
+      <h3>Product Inventory</h3>
+      <p>Register products, manage prices and monitor stock levels.</p>
+      <%= link_to "Manage Inventory →",
           business_products_path(@business),
-          style: "display:inline-block;padding:13px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+          class: "sp-action-link" %>
     </div>
+
+    <div class="sp-action-card">
+      <div class="sp-action-icon">💳</div>
+      <h3>Sales Management</h3>
+      <p>Record cash and credit sales, issue receipts and track customer payments.</p>
+
+      <div class="sp-sales-links">
+        <%= link_to "New Sale",
+            new_business_sale_path(@business),
+            class: "sp-action-link" %>
+
+        <%= link_to "Sales History",
+            business_sales_path(@business),
+            class: "sp-action-link sp-secondary-link" %>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Getting Started -->
-  <div style="margin-top:35px;background:white;padding:25px;border-radius:13px;border:1px solid #e8ecf3;">
-    <h2>Getting Started</h2>
-    <p style="color:#687386;line-height:1.7;">
-      Your business workspace is ready. Start by creating product categories.
-      Next, we'll add inventory tracking, sales, suppliers and financial reports.
+  <div class="sp-guide">
+    <h2>Welcome to StockPilot</h2>
+    <p>
+      Your business, organised. Your stock, under control.
+      Manage your inventory, track sales and keep your business
+      moving forward with StockPilot.
     </p>
+  </div>
+
+  <div class="sp-footer">
+    <p>© <%= Date.current.year %> StockPilot. All rights reserved.</p>
+    <strong>Smart Inventory. Better Business.</strong>
   </div>
 
 </div>

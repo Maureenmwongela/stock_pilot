@@ -1,0 +1,114 @@
+
+<div style="font-family:Inter,Arial,sans-serif;max-width:900px;margin:40px auto;padding:20px;color:#172033;">
+
+<h1 style="color:#176b55;"><%= @business.name %> - Record Sale</h1>
+  <p style="color:#687386;">Select products and enter the quantities sold.</p>
+
+  <% if @sale.errors.any? %>
+    <div style="padding:15px;background:#fee2e2;color:#991b1b;border-radius:8px;margin:20px 0;">
+      <strong>Please correct the following:</strong>
+      <ul>
+        <% @sale.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form_with model: @sale,
+                url: business_sales_path(@business),
+                local: true do |form| %>
+
+    <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-top:20px;">
+      <h3>Sale Items</h3>
+
+      <div id="sale-items">
+        <% 5.times do |index| %>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:15px;">
+            <div>
+              <label>Product</label>
+              <%= select_tag "sale[items][][product_id]",
+                  options_from_collection_for_select(
+                    @products,
+                    :id,
+                    ->(product) {
+                        "#{product.name} - KES #{number_with_precision(product.selling_price, precision: 2)} (Stock: #{product.quantity})"
+                    }
+                  ),
+                  include_blank: "Select product",
+                  style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+            </div>
+
+            <div>
+              <label>Quantity</label>
+              <%= number_field_tag "sale[items][][quantity]",
+                  nil,
+                  min: 1,
+                  step: 1,
+                  placeholder: "Quantity",
+                  style: "width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <p style="font-size:13px;color:#687386;">
+        Leave unused product rows blank. Each product should appear only once.
+        Prices are taken from the current product selling prices when the sale is saved.
+      </p>
+    </div>
+
+    <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-top:20px;">
+      <h3>Discount</h3>
+
+      <label>Discount amount (KES)</label>
+      <%= form.number_field :discount_amount,
+          value: "0.00",
+          min: 0,
+          step: 0.01,
+          style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+    </div>
+
+    <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-top:20px;">
+      <h3>Initial Payment</h3>
+      <p style="color:#687386;font-size:14px;">
+        For a credit sale, enter 0 or leave the payment amount blank.
+        You can record additional payments later.
+      </p>
+
+      <label>Amount paid (KES)</label>
+      <%= form.number_field :payment_amount,
+          min: 0,
+          step: 0.01,
+          value: "0.00",
+          style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:15px;" %>
+
+      <label>Payment method</label>
+      <%= form.select :payment_method,
+          options_for_select([
+            ["Cash", "cash"],
+            ["M-Pesa", "mpesa"],
+            ["Card", "card"],
+            ["Bank Transfer", "bank_transfer"],
+            ["Other", "other"]
+          ]),
+          { include_blank: "Select payment method" },
+          style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin-bottom:15px;" %>
+
+      <label>Payment reference (optional)</label>
+      <%= form.text_field :payment_reference,
+          placeholder: "M-Pesa code or transaction reference",
+          style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px;">
+      <%= form.submit "Save Sale",
+          style: "padding:13px 22px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+
+      <%= link_to "Cancel",
+          business_sales_path(@business),
+          style: "padding:13px 22px;background:#e2e8f0;color:#172033;border-radius:8px;text-decoration:none;" %>
+    </div>
+
+  <% end %>
+</div>

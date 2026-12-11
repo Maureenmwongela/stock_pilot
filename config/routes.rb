@@ -1,6 +1,7 @@
 
 Rails.application.routes.draw do
   root "home#index"
+  get "features", to: "home#features"
 
   get "register", to: "registrations#new"
   post "register", to: "registrations#create"
@@ -11,6 +12,9 @@ Rails.application.routes.draw do
 
   resources :businesses, only: [:new, :create] do
     resources :categories, only: [:index, :new, :create, :destroy]
+    resources :sales, only: [:index, :new, :create, :show] do
+      resources :sale_payments, only: [:create]
+    end
 
     resources :products, only: [
       :index, :new, :create, :show, :edit, :update, :destroy

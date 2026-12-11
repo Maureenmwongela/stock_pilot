@@ -42,7 +42,11 @@
       <%= form.label :address, "Business Address", style: "display:block; font-weight:600; margin-bottom:8px;" %>
       <%= form.text_area :address, rows: 3, placeholder: "Enter your business location", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
     </div>
-
+    <div style="margin-bottom: 25px;">
+      <%= form.label :logo, "Business Logo (Optional)", style: "display:block; font-weight:600; margin-bottom:8px;" %>
+      <%= form.file_field :logo, accept: "image/png,image/jpeg,image/webp", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
+      <small style="color:#64748b;">Upload your business logo to display it on PDF receipts.</small>
+    </div>
     <%= form.submit "Register Business", style: "width:100%; padding:14px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" %>
   <% end %>
 

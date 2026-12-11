@@ -1,5 +1,7 @@
 class Business < ApplicationRecord
   belongs_to :user
+  has_one_attached :logo
+  has_many :sales, dependent: :restrict_with_error
   has_many :categories, dependent: :destroy
   has_many :products, dependent: :restrict_with_error
   BUSINESS_TYPES = [

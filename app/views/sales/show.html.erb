@@ -1,0 +1,226 @@
+
+<div style="font-family:Inter,Arial,sans-serif;max-width:900px;margin:40px auto;padding:20px;color:#172033;">
+
+  <!-- Navigation and actions -->
+  <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px;">
+
+    <%= link_to "← Back to Sales",
+        business_sales_path(@business),
+        style: "padding:12px 18px;background:#334155;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button"
+              onclick="window.print()"
+              style="padding:12px 18px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;">
+        Print Receipt
+      </button>
+
+      <% if @sale.receipt.attached? %>
+        <%= link_to "Download PDF Receipt",
+            rails_blob_path(@sale.receipt, disposition: "attachment"),
+            style: "padding:12px 18px;background:#2563eb;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Printable receipt -->
+  <div class="receipt-content" style="border:1px solid #e2e8f0;border-radius:12px;padding:25px;background:white;">
+
+    <div style="text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:20px;">
+      <h1 style="color:#176b55;margin-bottom:5px;"><%= @business.name %></h1>
+      <h2 style="margin:10px 0;">SALE RECEIPT</h2>
+      <p style="margin:5px 0;">Receipt: <strong><%= @sale.receipt_number %></strong></p>
+      <p style="margin:5px 0;">Date: <%= @sale.sold_at.strftime("%d %b %Y, %I:%M %p") %></p>
+      <p style="margin:5px 0;">Served by: <%= @sale.user.name %></p>
+    </div>
+
+    <h3 style="margin-top:25px;">Items Sold</h3>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;">
+            <th style="padding:12px;">Product</th>
+            <th style="padding:12px;">Qty</th>
+            <th style="padding:12px;">Unit Price</th>
+            <th style="padding:12px;text-align:right;">Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @sale_items.each do |item| %>
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:12px;"><%= item.product.name %></td>
+              <td style="padding:12px;"><%= item.quantity %></td>
+              <td style="padding:12px;">KES <%= number_with_precision(item.unit_price, precision: 2) %></td>
+              <td style="padding:12px;text-align:right;">KES <%= number_with_precision(item.total_price, precision: 2) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Totals -->
+    <div style="max-width:350px;margin:20px 0 20px auto;">
+
+      <div style="display:flex;justify-content:space-between;padding:7px 0;">
+        <span>Subtotal</span>
+        <strong>KES <%= number_with_precision(@sale.subtotal, precision: 2) %></strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding:7px 0;">
+        <span>Discount</span>
+        <strong>KES <%= number_with_precision(@sale.discount_amount, precision: 2) %></strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #cbd5e1;font-size:18px;">
+        <strong>Total</strong>
+        <strong>KES <%= number_with_precision(@sale.total_amount, precision: 2) %></strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding:7px 0;">
+        <span>Amount Paid</span>
+        <strong>KES <%= number_with_precision(@sale.amount_paid, precision: 2) %></strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding:7px 0;">
+        <span>Balance Due</span>
+        <strong>KES <%= number_with_precision(@sale.balance_due, precision: 2) %></strong>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding:10px 0;">
+        <span>Status</span>
+        <strong><%= @sale.status.humanize %></strong>
+      </div>
+    </div>
+
+    <!-- Payment history -->
+    <h3 style="margin-top:30px;">Payments</h3>
+
+    <% if @payments.any? %>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;">
+              <th style="padding:10px;">Date</th>
+              <th style="padding:10px;">Method</th>
+              <th style="padding:10px;">Reference</th>
+              <th style="padding:10px;text-align:right;">Amount</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @payments.each do |payment| %>
+              <tr style="border-top:1px solid #e2e8f0;">
+                <td style="padding:10px;"><%= payment.paid_at.strftime("%d %b %Y, %I:%M %p") %></td>
+                <td style="padding:10px;"><%= payment.payment_method.humanize %></td>
+                <td style="padding:10px;"><%= payment.reference.presence || "-" %></td>
+                <td style="padding:10px;text-align:right;">KES <%= number_with_precision(payment.amount, precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p style="color:#687386;">No payments have been recorded yet.</p>
+    <% end %>
+
+    <div style="text-align:center;border-top:1px dashed #cbd5e1;margin-top:30px;padding-top:20px;">
+      <p>Thank you for your business!</p>
+    </div>
+
+  </div>
+
+  <!-- Additional payment form (not printed) -->
+  <% if @sale.balance_due.positive? %>
+    <div class="no-print" style="margin-top:25px;padding:20px;background:#f8fafc;border-radius:12px;">
+
+      <h3>Record Additional Payment</h3>
+
+      <%= form_with model: SalePayment.new,
+                    url: business_sale_sale_payments_path(@business, @sale),
+                    local: true do |form| %>
+
+        <label>Amount (KES)</label>
+
+        <%= form.number_field :amount,
+            min: 0.01,
+            max: @sale.balance_due,
+            step: 0.01,
+            required: true,
+            style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 15px;" %>
+
+        <label>Payment method</label>
+
+        <%= form.select :payment_method,
+            options_for_select([
+              ["Cash", "cash"],
+              ["M-Pesa", "mpesa"],
+              ["Card", "card"],
+              ["Bank Transfer", "bank_transfer"],
+              ["Other", "other"]
+            ]),
+            { include_blank: "Select payment method" },
+            required: true,
+            style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 15px;" %>
+
+        <label>Payment reference (optional)</label>
+
+        <%= form.text_field :reference,
+            style: "display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:8px 0 15px;" %>
+
+        <%= form.submit "Record Payment",
+            style: "padding:12px 18px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+
+      <% end %>
+    </div>
+  <% end %>
+
+</div>
+
+<style>
+  @media print {
+    @page {
+      margin: 12mm;
+      size: A4;
+    }
+
+    body {
+      background: white !important;
+      margin: 0 !important;
+    }
+
+    body * {
+      visibility: hidden;
+    }
+
+    .receipt-content,
+    .receipt-content * {
+      visibility: visible;
+    }
+
+    .receipt-content {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      box-sizing: border-box;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 10px !important;
+      margin: 0 !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    table {
+      page-break-inside: auto;
+    }
+
+    tr {
+      page-break-inside: avoid;
+    }
+  }
+</style>

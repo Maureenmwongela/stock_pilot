@@ -1,0 +1,95 @@
+
+<div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:20px;color:#172033;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
+    <div>
+    <h1 style="color:#176b55;"><%= @business.name %> - Sales</h1>
+      <p style="color:#687386;">View and manage your business sales.</p>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <%= link_to "Record New Sale",
+          new_business_sale_path(@business),
+          style: "display:inline-block;padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+
+      <%= link_to "Dashboard",
+          business_dashboard_path(@business),
+          style: "color:#176b55;text-decoration:none;font-weight:600;" %>
+    </div>
+  </div>
+
+  <% if @sales.any? %>
+    <div style="overflow-x:auto;margin-top:25px;">
+      <table style="width:100%;border-collapse:collapse;background:white;">
+        <thead>
+          <tr style="background:#f1f5f9;text-align:left;">
+            <th style="padding:14px;">Receipt</th>
+            <th style="padding:14px;">Date</th>
+            <th style="padding:14px;">Items</th>
+            <th style="padding:14px;">Total</th>
+            <th style="padding:14px;">Paid</th>
+            <th style="padding:14px;">Balance</th>
+            <th style="padding:14px;">Status</th>
+            <th style="padding:14px;">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @sales.each do |sale| %>
+            <% paid = sale.sale_payments.sum(&:amount) %>
+            <% balance = [sale.total_amount - paid, 0].max %>
+
+            <tr style="border-top:1px solid #e2e8f0;">
+              <td style="padding:14px;font-weight:700;">
+                <%= link_to sale.receipt_number,
+                    business_sale_path(@business, sale),
+                    style: "color:#176b55;text-decoration:none;" %>
+              </td>
+
+              <td style="padding:14px;">
+                <%= sale.sold_at.strftime("%d %b %Y, %I:%M %p") %>
+              </td>
+
+              <td style="padding:14px;"><%= sale.sale_items.size %></td>
+
+              <td style="padding:14px;">
+                KES <%= number_with_precision(sale.total_amount, precision: 2) %>
+              </td>
+
+              <td style="padding:14px;">
+                KES <%= number_with_precision(paid, precision: 2) %>
+              </td>
+
+              <td style="padding:14px;">
+                KES <%= number_with_precision(balance, precision: 2) %>
+              </td>
+
+              <td style="padding:14px;">
+                <span style="padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;background:<%= sale.status == 'completed' ? '#dcfce7' : sale.status == 'cancelled' ? '#fee2e2' : '#fef3c7' %>;color:<%= sale.status == 'completed' ? '#166534' : sale.status == 'cancelled' ? '#b91c1c' : '#92400e' %>;">
+                  <%= sale.status.humanize %>
+                </span>
+              </td>
+
+              <td style="padding:14px;">
+                <%= link_to "View Receipt",
+                    business_sale_path(@business, sale),
+                    style: "color:#176b55;font-weight:600;text-decoration:none;" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+  <% else %>
+    <div style="margin-top:25px;padding:30px;background:#f8fafc;border-radius:12px;text-align:center;">
+      <h3>No sales recorded yet</h3>
+      <p style="color:#687386;">Your completed and unpaid sales will appear here.</p>
+
+      <%= link_to "Record Your First Sale",
+          new_business_sale_path(@business),
+          style: "display:inline-block;margin-top:10px;padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+    </div>
+  <% end %>
+
+</div>

@@ -1,20 +1,22 @@
 class User < ApplicationRecord
   has_many :businesses, dependent: :restrict_with_error
-    has_secure_password
-    validates :password, length: { minimum: 8 }, allow_nil: true
+  has_many :sales, dependent: :restrict_with_error
 
-    before_validation :normalize_email
+  has_secure_password
 
-    validates :name, presence: true
+  validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :name, presence: true
 
-    validates :email,
-              presence: true,
-              uniqueness: { case_sensitive: false },
-              format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email,
+            presence: true,
+            uniqueness: { case_sensitive: false },
+            format: { with: URI::MailTo::EMAIL_REGEXP }
 
-    private
+  before_validation :normalize_email
 
-    def normalize_email
-      self.email = email.to_s.strip.downcase
-    end
+  private
+
+  def normalize_email
+    self.email = email.to_s.strip.downcase
   end
+end

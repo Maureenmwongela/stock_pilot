@@ -1,0 +1,246 @@
+
+<style>
+  .sp-features-page {
+    font-family: Inter, Arial, sans-serif;
+    background: #f4f8f5;
+    min-height: 100vh;
+    margin: -8px;
+    color: #172033;
+  }
+
+  .sp-features-nav {
+    background: white;
+    padding: 20px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e2ebe5;
+  }
+
+  .sp-features-brand {
+    font-size: 25px;
+    font-weight: 800;
+    color: #176b55;
+    text-decoration: none;
+  }
+
+  .sp-features-nav a {
+    text-decoration: none;
+    color: #176b55;
+    font-weight: 700;
+  }
+
+  .sp-features-hero {
+    padding: 65px 8%;
+    text-align: center;
+    color: white;
+    background: linear-gradient(120deg, #102f2b, #176b55);
+  }
+
+  .sp-features-hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    margin: 0 0 15px;
+  }
+
+  .sp-features-hero p {
+    max-width: 680px;
+    margin: auto;
+    color: #d6e9e2;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+
+  .sp-features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    padding: 55px 7%;
+  }
+
+  .sp-feature-card {
+    background: white;
+    border: 1px solid #e3ece6;
+    border-radius: 15px;
+    padding: 27px;
+    box-shadow: 0 5px 18px rgba(20, 50, 40, 0.04);
+  }
+
+  .sp-feature-icon {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #e8f5ef;
+    font-size: 26px;
+    margin-bottom: 18px;
+  }
+
+  .sp-feature-card h2 {
+    font-size: 19px;
+    color: #176b55;
+    margin: 0 0 12px;
+  }
+
+  .sp-feature-card p {
+    color: #687386;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  .sp-features-cta {
+    text-align: center;
+    margin: 0 7% 55px;
+    padding: 40px 20px;
+    background: #e8f5ef;
+    border-radius: 16px;
+  }
+
+  .sp-features-cta h2 {
+    color: #145640;
+  }
+
+  .sp-features-button {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 14px 24px;
+    background: #176b55;
+    color: white;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-features-footer {
+    background: #102f2b;
+    color: #d6e9e2;
+    padding: 27px 8%;
+    text-align: center;
+  }
+
+  @media(max-width:600px) {
+    .sp-features-grid {
+      padding: 35px 18px;
+    }
+  }
+</style>
+
+<div class="sp-features-page">
+
+  <nav class="sp-features-nav">
+    <%= link_to "StockPilot", root_path, class: "sp-features-brand" %>
+
+    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+      <%= link_to "Home", root_path %>
+      <%= link_to "Log In", login_path %>
+      <%= link_to "Get Started", register_path,
+          style: "padding:11px 17px;background:#176b55;color:white;border-radius:8px;" %>
+    </div>
+  </nav>
+
+  <section class="sp-features-hero">
+    <h1>Everything You Need to Manage Your Business</h1>
+    <p>
+      StockPilot brings your inventory, stock movements and sales
+      together in one organised workspace. Spend less time managing
+      records and more time growing your business.
+    </p>
+  </section>
+
+  <section class="sp-features-grid">
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">📦</div>
+      <h2>Inventory Management</h2>
+      <p>
+        Register products, organise categories, manage selling prices
+        and keep your inventory records organised.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">📊</div>
+      <h2>Stock Tracking</h2>
+      <p>
+        Record incoming stock, sales, damaged goods and adjustments.
+        Keep a history of stock movements and monitor quantities.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">⚠️</div>
+      <h2>Low Stock Monitoring</h2>
+      <p>
+        Identify products that need restocking and keep an eye on
+        inventory levels from your business dashboard.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">💳</div>
+      <h2>Sales Management</h2>
+      <p>
+        Record cash and credit sales, track outstanding balances
+        and manage customer payments.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">🧾</div>
+      <h2>Professional Receipts</h2>
+      <p>
+        Generate downloadable PDF receipts and print sales records
+        with your business details.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">🗂️</div>
+      <h2>Product Archiving</h2>
+      <p>
+        Archive products you no longer sell while preserving their
+        records and stock movement history.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">🏪</div>
+      <h2>Business Management</h2>
+      <p>
+        Manage your registered businesses from organised workspaces,
+        each with its own products, stock and sales.
+      </p>
+    </div>
+
+    <div class="sp-feature-card">
+      <div class="sp-feature-icon">🔐</div>
+      <h2>Secure User Accounts</h2>
+      <p>
+        Access your business workspace through your own account
+        and manage your business records securely.
+      </p>
+    </div>
+
+  </section>
+
+  <section class="sp-features-cta">
+    <h2>Ready to take control of your business?</h2>
+    <p>Get started with StockPilot today.</p>
+
+    <%= link_to "Create Your Account →",
+        register_path,
+        class: "sp-features-button" %>
+  </section>
+
+  <footer class="sp-features-footer">
+    <p style="font-weight:800;font-size:18px;">StockPilot</p>
+    <p style="font-style:italic;">Your business, organised. Your stock, under control.</p>
+    <p style="font-size:13px;color:#a9c8bb;">
+      © <%= Date.current.year %> StockPilot. All rights reserved.
+    </p>
+  </footer>
+
+</div>
