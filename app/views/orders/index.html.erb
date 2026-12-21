@@ -1,0 +1,107 @@
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Orders</h1>
+      <p class="sp-muted">Track customer orders from receipt to fulfilment.</p>
+    </div>
+
+    <%= link_to "New Order",
+                new_business_order_path(@business),
+                class: "sp-button" %>
+  </div>
+
+  <div class="sp-stats">
+    <div class="sp-stat">
+      <p>Total Orders</p>
+      <div class="sp-stat-number"><%= @orders_count %></div>
+    </div>
+
+    <div class="sp-stat">
+      <p>Pending</p>
+      <div class="sp-stat-number"><%= @pending_count %></div>
+    </div>
+
+    <div class="sp-stat">
+      <p>Active Orders</p>
+      <div class="sp-stat-number"><%= @active_count %></div>
+    </div>
+
+    <div class="sp-stat">
+      <p>Completed</p>
+      <div class="sp-stat-number"><%= @completed_count %></div>
+    </div>
+  </div>
+
+  <div class="sp-section-heading">
+    <h2>Order Records</h2>
+    <p class="sp-muted">Select an order to view its details and update its progress.</p>
+  </div>
+
+  <div class="sp-filter-links">
+    <%= link_to "All",
+                business_orders_path(@business),
+                class: @status_filter == "all" ? "active" : "" %>
+
+    <% Order::STATUSES.each do |status| %>
+      <%= link_to status.humanize,
+                  business_orders_path(@business, status: status),
+                  class: @status_filter == status ? "active" : "" %>
+    <% end %>
+  </div>
+
+  <% if @orders.any? %>
+    <div class="sp-table-wrapper">
+      <table class="sp-table">
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Expected</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td><strong><%= order.order_number %></strong></td>
+              <td><%= order.customer_name %></td>
+              <td><%= order.order_items.size %></td>
+              <td><%= number_to_currency(order.total_amount, unit: "#{@business.currency} ") %>
+              <td>
+                <span class="sp-status sp-status-<%= order.status %>">
+                  <%= order.status.humanize %>
+                </span>
+              </td>
+              <td>
+              <%= order.expected_at&.strftime("%d %b %Y, %I:%M %p") || "Not set" %>
+              </td>
+              <td><%= order.created_at.strftime("%d %b %Y") %></td>
+              <td>
+                <%= link_to "View",
+                            business_order_path(@business, order) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="sp-empty-state">
+      <h3>No orders found</h3>
+      <p class="sp-muted">
+        There are no orders in this category yet.
+      </p>
+
+      <%= link_to "Create your first order",
+                  new_business_order_path(@business),
+                  class: "sp-button" %>
+    </div>
+  <% end %>
+
+</div>

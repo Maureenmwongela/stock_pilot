@@ -1,66 +1,235 @@
+<style>
+  .sp-archived {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 25px;
+    font-family: Inter, Arial, sans-serif;
+    color: #24352f;
+  }
 
-<div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:25px;color:#172033;">
+  .sp-archived-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 28px;
+    margin-bottom: 25px;
+    background: linear-gradient(135deg, #e3f2e9, #f4f8f3);
+    border: 1px solid #dcebe0;
+    border-radius: 20px;
+  }
 
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+  .sp-archived-header h1 {
+    margin: 0 0 9px;
+    color: #176b55;
+    font-size: 29px;
+  }
+
+  .sp-archived-header p {
+    margin: 0;
+    color: #527565;
+    font-size: 14px;
+  }
+
+  .sp-archived-back {
+    display: inline-block;
+    padding: 12px 17px;
+    border: 1px solid #cbded0;
+    border-radius: 10px;
+    color: #176b55;
+    background: white;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-archived-back:hover {
+    background: #edf5ef;
+  }
+
+  .sp-archived-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-archived-table-wrap {
+    overflow-x: auto;
+  }
+
+  .sp-archived-table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+  }
+
+  .sp-archived-table th {
+    padding: 16px;
+    background: #f4f8f5;
+    color: #527565;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .sp-archived-table td {
+    padding: 16px;
+    border-top: 1px solid #edf1ee;
+    font-size: 14px;
+  }
+
+  .sp-archived-table tr:hover {
+    background: #fafcfb;
+  }
+
+  .sp-archived-product {
+    color: #176b55;
+    font-weight: 700;
+  }
+
+  .sp-archived-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #fff1e8;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-archived-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .sp-archived-action {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-archived-view {
+    background: #e8f2ed;
+    color: #176b55;
+  }
+
+  .sp-archived-restore {
+    background: #176b55;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+
+  .sp-archived-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  .sp-archived-empty h3 {
+    color: #176b55;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 650px) {
+    .sp-archived {
+      margin: 15px auto;
+      padding: 12px;
+    }
+
+    .sp-archived-header {
+      padding: 20px;
+    }
+
+    .sp-archived-header h1 {
+      font-size: 24px;
+    }
+  }
+</style>
+
+<div class="sp-archived">
+
+  <div class="sp-archived-header">
     <div>
-      <h1 style="color:#176b55;">Archived Products</h1>
-      <p style="color:#64748b;">
-        <%= @business.name %> — Archived inventory
+      <h1>Archived Products</h1>
+      <p>
+        <%= @business.name %> · Inventory Management
+      </p>
+      <p style="margin-top: 8px;">
+        Archived products are retained for record keeping and can be restored.
       </p>
     </div>
 
-    <%= link_to "← Back to Products",
+    <%= link_to "← Active Inventory",
         business_products_path(@business),
-        style: "padding:12px 18px;background:#f1f5f9;color:#176b55;border-radius:8px;text-decoration:none;font-weight:700;" %>
+        class: "sp-archived-back" %>
   </div>
 
-  <div style="margin-top:25px;background:white;padding:25px;border:1px solid #e2e8f0;border-radius:13px;">
+  <div class="sp-archived-card">
 
     <% if @products.any? %>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;text-align:left;">
+      <div class="sp-archived-table-wrap">
+        <table class="sp-archived-table">
           <thead>
-            <tr style="background:#f1f5f9;">
-              <th style="padding:14px;">Product</th>
-              <th style="padding:14px;">SKU</th>
-              <th style="padding:14px;">Category</th>
-              <th style="padding:14px;">Quantity</th>
-              <th style="padding:14px;">Archived On</th>
-              <th style="padding:14px;">Actions</th>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Quantity</th>
+              <th>Archived On</th>
+              <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
 
           <tbody>
             <% @products.each do |product| %>
-              <tr style="border-bottom:1px solid #e2e8f0;">
-                <td style="padding:14px;">
-                  <strong><%= product.name %></strong>
+              <tr>
+                <td>
+                  <span class="sp-archived-product">
+                    <%= product.name %>
+                  </span>
                 </td>
 
-                <td style="padding:14px;"><%= product.sku %></td>
+                <td><%= product.sku %></td>
 
-                <td style="padding:14px;">
-                  <%= product.category.name %>
+                <td>
+                  <%= product.category&.name || "Uncategorized" %>
                 </td>
 
-                <td style="padding:14px;">
-                  <%= product.quantity %>
+                <td><%= product.quantity %></td>
+
+                <td>
+                  <%= product.archived_at&.strftime("%d %b %Y") || "—" %>
                 </td>
 
-                <td style="padding:14px;white-space:nowrap;">
-                  <%= l(product.archived_at, format: :short) %>
+                <td>
+                  <span class="sp-archived-badge">Archived</span>
                 </td>
 
-                <td style="padding:14px;">
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <td>
+                  <div class="sp-archived-actions">
                     <%= link_to "View",
                         business_product_path(@business, product),
-                        style: "color:#176b55;text-decoration:none;font-weight:700;" %>
+                        class: "sp-archived-action sp-archived-view" %>
 
                     <%= button_to "Restore",
                         restore_business_product_path(@business, product),
                         method: :patch,
-                        style: "background:#176b55;color:white;border:0;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:700;" %>
+                        class: "sp-archived-action sp-archived-restore",
+                        form: {
+                          data: {
+                            turbo_confirm: "Restore this product to active inventory?"
+                          }
+                        } %>
                   </div>
                 </td>
               </tr>
@@ -68,10 +237,16 @@
           </tbody>
         </table>
       </div>
+
     <% else %>
-      <p style="padding:20px;background:#f8fafc;border-radius:8px;color:#64748b;">
-        There are no archived products.
-      </p>
+      <div class="sp-archived-empty">
+        <h3>No Archived Products</h3>
+        <p>Products you archive will appear here.</p>
+
+        <%= link_to "Return to Active Inventory",
+            business_products_path(@business),
+            class: "sp-archived-action sp-archived-view" %>
+      </div>
     <% end %>
 
   </div>

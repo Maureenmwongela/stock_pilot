@@ -110,4 +110,29 @@ class SalesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
   end
+
+  test "should not create a sale using an archived product" do
+    @product.archive!
+
+    original_quantity = @product.quantity
+
+    assert_no_difference("Sale.count") do
+      assert_no_difference("StockMovement.count") do
+        post business_sales_path(@business), params: {
+          sale: {
+            items: [
+              { product_id: @product.id, quantity: 1 }
+            ],
+            discount_amount: "0.00",
+            payment_amount: "0.00"
+          }
+        }
+      end
+    end
+
+    assert_response :unprocessable_content
+    assert_equal original_quantity, @product.reload.quantity
+    assert @product.archived?
+  end
+
 end

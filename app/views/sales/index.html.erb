@@ -1,36 +1,877 @@
 
-<div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:20px;color:#172033;">
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-    <div>
-    <h1 style="color:#176b55;"><%= @business.name %> - Sales</h1>
-      <p style="color:#687386;">View and manage your business sales.</p>
+<style>
+  .sp-sales {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 25px;
+    font-family: Inter, Arial, sans-serif;
+    color: #24352f;
+  }
+
+  .sp-sales-header {
+    background: linear-gradient(135deg, #e3f2e9, #f4f8f3);
+    border: 1px solid #dcebe0;
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 25px;
+  }
+
+  .sp-sales-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sp-sales-logo,
+  .sp-sales-logo-placeholder {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    border-radius: 17px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #dcebe0;
+    padding: 5px;
+    box-shadow: 0 4px 12px rgba(28, 65, 47, .08);
+  }
+
+  .sp-sales-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #176b55;
+    font-size: 23px;
+    font-weight: 800;
+  }
+
+  .sp-sales-eyebrow {
+    color: #438267;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+  }
+
+  .sp-sales-header h1 {
+    color: #176b55;
+    font-size: 30px;
+    margin: 0;
+  }
+
+  .sp-sales-description {
+    color: #527565;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 17px 0 0;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .sp-sales-header-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 24px;
+  }
+
+  .sp-sales-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sp-sales-primary,
+  .sp-sales-secondary {
+    display: inline-block;
+    padding: 12px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s;
+  }
+
+  .sp-sales-primary {
+    background: #176b55;
+    color: white;
+  }
+
+  .sp-sales-primary:hover {
+    background: #105440;
+    transform: translateY(-2px);
+  }
+
+  .sp-sales-secondary {
+    background: white;
+    color: #176b55;
+    border: 1px solid #dce9df;
+  }
+
+  .sp-sales-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .sp-sales-stat {
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 16px;
+    padding: 21px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-sales-stat-label {
+    color: #819087;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+  }
+
+  .sp-sales-stat-value {
+    display: block;
+    margin-top: 12px;
+    color: #176b55;
+    font-size: 23px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-sales-stat-note {
+    display: block;
+    color: #96a29a;
+    font-size: 12px;
+    margin-top: 7px;
+  }
+
+  .sp-sales-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #edf6ef;
+    color: #176b55;
+    font-size: 19px;
+    margin-bottom: 16px;
+  }
+
+  .sp-sales-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 30px 2px 15px;
+  }
+
+  .sp-sales-section-heading h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #24352f;
+  }
+
+  .sp-sales-count {
+    background: #e8f4ec;
+    color: #438267;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sp-sales-table-wrap {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-sales-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+  }
+
+  .sp-sales-table th {
+    padding: 16px 14px;
+    background: #edf5ef;
+    color: #416c55;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+  }
+
+  .sp-sales-table td {
+    padding: 17px 14px;
+    border-top: 1px solid #edf1ed;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .sp-sales-table tbody tr {
+    transition: background .2s;
+  }
+
+  .sp-sales-table tbody tr:hover {
+    background: #f8fbf8;
+  }
+
+  .sp-sales-receipt {
+    color: #176b55;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .sp-sales-receipt:hover {
+    text-decoration: underline;
+  }
+
+  .sp-sales-amount {
+    font-weight: 700;
+    color: #34483d;
+  }
+
+  .sp-sales-balance {
+    font-weight: 700;
+    color: #bd7540;
+  }
+
+  .sp-sales-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .sp-status-completed {
+    background: #e4f5e9;
+    color: #28744e;
+  }
+
+  .sp-status-partially-paid {
+    background: #fff3df;
+    color: #a9620b;
+  }
+
+  .sp-status-unpaid {
+    background: #fff0ed;
+    color: #bd5148;
+  }
+
+  .sp-status-cancelled {
+    background: #f0eeee;
+    color: #77716e;
+  }
+
+  .sp-sales-view {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #edf6ef;
+    color: #176b55;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .sp-sales-view:hover {
+    background: #dcefe1;
+  }
+
+  .sp-sales-empty {
+    text-align: center;
+    padding: 55px 20px;
+    background: white;
+    border: 1px dashed #cbded0;
+    border-radius: 17px;
+    color: #718078;
+  }
+
+  .sp-sales-empty-icon {
+    font-size: 42px;
+    margin-bottom: 14px;
+  }
+
+  .sp-sales-empty h3 {
+    color: #176b55;
+    margin: 0 0 9px;
+  }
+
+  .sp-sales-empty p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .sp-sales-empty a {
+    margin-top: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .sp-sales-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sp-sales {
+      margin: 20px auto;
+      padding: 14px;
+    }
+
+    .sp-sales-header {
+      padding: 22px;
+    }
+
+    .sp-sales-header h1 {
+      font-size: 24px;
+    }
+
+    .sp-sales-logo,
+    .sp-sales-logo-placeholder {
+      width: 60px;
+      height: 60px;
+      min-width: 60px;
+    }
+
+    .sp-sales-stats {
+      gap: 10px;
+    }
+
+    .sp-sales-stat {
+      padding: 15px;
+    }
+
+    .sp-sales-stat-value {
+      font-size: 18px;
+    }
+  }
+
+  .sp-sales-filter {
+    background: #fff;
+    border: 1px solid #e2ebe4;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-sales-filter-heading h2 {
+    margin: 0;
+    color: #176b55;
+    font-size: 18px;
+  }
+
+  .sp-sales-filter-heading p {
+    margin: 7px 0 18px;
+    color: #819087;
+    font-size: 13px;
+  }
+
+  .sp-sales-filter-controls {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .sp-sales-filter-controls > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 150px;
+    flex: 1;
+  }
+
+  .sp-sales-filter-controls label {
+    color: #527565;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-sales-filter-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #dce9df;
+    border-radius: 9px;
+    background: #fbfdfb;
+    color: #34483d;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  .sp-sales-filter-button {
+    padding: 12px 19px;
+    border: 0;
+    border-radius: 9px;
+    background: #176b55;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp-sales-filter-button:hover {
+    background: #105440;
+  }
+
+  .sp-sales-filter-reset {
+    padding: 12px 15px;
+    border: 1px solid #dce9df;
+    border-radius: 9px;
+    color: #176b55;
+    background: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .sp-sales-filter {
+      padding: 16px;
+    }
+
+    .sp-sales-filter-controls > div {
+      min-width: 100%;
+    }
+
+    .sp-sales-filter-button,
+    .sp-sales-filter-reset {
+      width: 100%;
+      box-sizing: border-box;
+    }
+  }
+
+  .sp-sales-chart {
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-sales-chart h2 {
+    margin: 0;
+    color: #176b55;
+    font-size: 19px;
+  }
+
+  .sp-sales-chart-subtitle {
+    color: #819087;
+    font-size: 13px;
+    margin: 7px 0 25px;
+  }
+
+  .sp-sales-chart-bars {
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 14px;
+    min-height: 210px;
+    border-bottom: 1px solid #e5ece7;
+    padding: 10px 5px 0;
+  }
+
+  .sp-sales-chart-day {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+    height: 190px;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .sp-sales-chart-value {
+    color: #527565;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-sales-chart-bar {
+    width: 100%;
+    max-width: 48px;
+    min-height: 0;
+    background: linear-gradient(180deg, #43a477, #176b55);
+    border-radius: 8px 8px 0 0;
+    transition: height .3s ease;
+  }
+
+  .sp-sales-chart-label {
+    color: #819087;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-sales-chart-empty {
+    text-align: center;
+    color: #819087;
+    padding: 45px 10px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .sp-sales-chart {
+      padding: 16px;
+    }
+
+    .sp-sales-chart-bars {
+      gap: 7px;
+    }
+
+    .sp-sales-chart-value {
+      font-size: 9px;
+    }
+  }
+
+  .sp-sales-growth {
+    background: #f5faf6;
+    border: 1px solid #dcebe0;
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .sp-sales-growth-heading h2 {
+    color: #176b55;
+    font-size: 20px;
+    margin: 0;
+  }
+
+  .sp-sales-growth-heading p {
+    color: #819087;
+    font-size: 13px;
+    margin: 7px 0 20px;
+  }
+
+  .sp-sales-growth-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .sp-sales-growth-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 14px;
+    padding: 21px;
+    box-shadow: 0 4px 12px rgba(28, 65, 47, .04);
+  }
+
+  .sp-sales-growth-label {
+    color: #819087;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+  }
+
+  .sp-sales-growth-card strong {
+    color: #176b55;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-sales-growth-note {
+    color: #819087;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .sp-sales-growth-change {
+    display: inline-block;
+    width: fit-content;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .sp-sales-growth-change.positive {
+    background: #e4f5e9;
+    color: #28744e;
+  }
+
+  .sp-sales-growth-change.negative {
+    background: #fff0ed;
+    color: #bd5148;
+  }
+
+  @media (max-width: 900px) {
+    .sp-sales-growth-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sp-sales-growth {
+      padding: 16px;
+    }
+
+    .sp-sales-growth-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+
+<div class="sp-sales">
+
+  <div class="sp-sales-header">
+
+    <div class="sp-sales-brand">
+      <% if @business.logo.attached? %>
+        <%= image_tag @business.logo,
+            class: "sp-sales-logo",
+            alt: "#{@business.name} logo" %>
+      <% else %>
+        <div class="sp-sales-logo-placeholder">SP</div>
+      <% end %>
+
+      <div>
+        <div class="sp-sales-eyebrow">StockPilot · Sales Management</div>
+        <h1><%= @business.name %></h1>
+      </div>
     </div>
 
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <%= link_to "Record New Sale",
-          new_business_sale_path(@business),
-          style: "display:inline-block;padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+    <p class="sp-sales-description">
+      <strong><em>Track your transactions, monitor payments and stay on top of your business revenue.</em></strong>
+    </p>
 
-      <%= link_to "Dashboard",
-          business_dashboard_path(@business),
-          style: "color:#176b55;text-decoration:none;font-weight:600;" %>
+    <div class="sp-sales-header-bottom">
+      <div class="sp-sales-actions">
+        <%= link_to "＋ Record New Sale",
+            new_business_sale_path(@business),
+            class: "sp-sales-primary" %>
+
+        <%= link_to "← Dashboard",
+            business_dashboard_path(@business),
+            class: "sp-sales-secondary" %>
+      </div>
     </div>
+
+  </div>
+
+  <div class="sp-sales-filter">
+  <%= form_with url: business_sales_path(@business), method: :get, local: true do |form| %>
+    <div class="sp-sales-filter-heading">
+      <h2>Filter Sales</h2>
+      <p>View transactions within a selected period.</p>
+    </div>
+
+    <div class="sp-sales-filter-controls">
+      <div>
+        <%= form.label :period, "Date range" %>
+        <%= form.select :period,
+          [
+            ["All Time", "all"],
+            ["Today", "today"],
+            ["This Week", "week"],
+            ["This Month", "month"],
+            ["This Year", "year"],
+            ["Custom Range", "custom"]
+          ],
+          { selected: @date_filter },
+          { class: "sp-sales-filter-input", onchange: "this.form.requestSubmit()" } %>
+      </div>
+
+      <div>
+        <%= form.label :start_date, "From" %>
+        <%= form.date_field :start_date,
+          value: params[:start_date],
+          class: "sp-sales-filter-input" %>
+      </div>
+
+      <div>
+        <%= form.label :end_date, "To" %>
+        <%= form.date_field :end_date,
+          value: params[:end_date],
+          class: "sp-sales-filter-input" %>
+      </div>
+
+      <%= form.submit "Apply Filter", class: "sp-sales-filter-button" %>
+      <%= link_to "Reset", business_sales_path(@business), class: "sp-sales-filter-reset" %>
+    </div>
+  <% end %>
+</div>
+
+  <div class="sp-sales-stats">
+
+    <div class="sp-sales-stat">
+      <div class="sp-sales-stat-icon">↗</div>
+      <div class="sp-sales-stat-label">Total Sales Value</div>
+      <span class="sp-sales-stat-value">
+      <%= @business.currency %><%= number_with_precision(@total_sales_value, precision: 2, delimiter: ",") %>
+      </span>
+      <span class="sp-sales-stat-note">Value of listed transactions</span>
+    </div>
+
+    <div class="sp-sales-stat">
+      <div class="sp-sales-stat-icon">✓</div>
+      <div class="sp-sales-stat-label">Amount Collected</div>
+      <span class="sp-sales-stat-value">
+      <%= @business.currency %> <%= number_with_precision(@total_collected, precision: 2, delimiter: ",") %>
+      </span>
+      <span class="sp-sales-stat-note">Payments received</span>
+    </div>
+
+    <div class="sp-sales-stat">
+      <div class="sp-sales-stat-icon">◷</div>
+      <div class="sp-sales-stat-label">Outstanding Balance</div>
+      <span class="sp-sales-stat-value">
+      <%= @business.currency %> <%= number_with_precision(@total_outstanding, precision: 2, delimiter: ",") %>
+      </span>
+      <span class="sp-sales-stat-note">Remaining balances on listed sales</span>
+    </div>
+
+    <div class="sp-sales-stat">
+      <div class="sp-sales-stat-icon">▤</div>
+      <div class="sp-sales-stat-label">Transactions</div>
+      <span class="sp-sales-stat-value">
+      <%= number_with_delimiter(@transaction_count) %>
+      </span>
+      <span class="sp-sales-stat-note">Sales in this list</span>
+    </div>
+
+  </div>
+
+  <%
+  chart_max = @sales_chart_data.map { |item| item[:total].to_d }.max || 0
+%>
+
+<div class="sp-sales-growth">
+  <div class="sp-sales-growth-heading">
+    <h2>Sales Growth &amp; Performance</h2>
+    <p>Compare your revenue and monitor business growth.</p>
+  </div>
+
+  <div class="sp-sales-growth-grid">
+    <div class="sp-sales-growth-card">
+      <span class="sp-sales-growth-label">Today's Revenue</span>
+      <strong>
+      <%= @business.currency %> <%= number_with_precision(@today_revenue, precision: 2, delimiter: ",") %>
+      </strong>
+      <span class="sp-sales-growth-note">
+        Yesterday: <%= @business.currency %> <%= number_with_precision(@yesterday_revenue, precision: 2, delimiter: ",") %>
+      </span>
+      <span class="sp-sales-growth-change <%= @daily_growth >= 0 ? 'positive' : 'negative' %>">
+        <%= @daily_growth > 0 ? "↑" : (@daily_growth < 0 ? "↓" : "—") %>
+        <%= @daily_growth.abs %>% vs yesterday
+      </span>
+    </div>
+
+    <div class="sp-sales-growth-card">
+      <span class="sp-sales-growth-label">This Month's Revenue</span>
+      <strong>
+      <%= @business.currency %> <%= number_with_precision(@this_month_revenue, precision: 2, delimiter: ",") %>
+      </strong>
+      <span class="sp-sales-growth-note">
+        Last month: <%= @business.currency %><%= number_with_precision(@last_month_revenue, precision: 2, delimiter: ",") %>
+      </span>
+      <span class="sp-sales-growth-change <%= @monthly_growth >= 0 ? 'positive' : 'negative' %>">
+        <%= @monthly_growth > 0 ? "↑" : (@monthly_growth < 0 ? "↓" : "—") %>
+        <%= @monthly_growth.abs %>% vs last month
+      </span>
+    </div>
+
+    <div class="sp-sales-growth-card">
+      <span class="sp-sales-growth-label">Best Sales Day</span>
+      <% if @best_sales_day && @best_sales_day[:total].to_d.positive? %>
+        <strong>
+        <%= @business.currency %> <%= number_with_precision(@best_sales_day[:total], precision: 2, delimiter: ",") %>
+        </strong>
+        <span class="sp-sales-growth-note">
+          <%= @best_sales_day[:date].strftime("%A, %d %b %Y") %>
+        </span>
+      <% else %>
+        <strong>No sales yet</strong>
+        <span class="sp-sales-growth-note">No revenue recorded in the last seven days.</span>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<div class="sp-sales-chart">
+  <h2>Sales Performance</h2>
+  <p class="sp-sales-chart-subtitle">
+    Daily revenue for the last seven days (<%= @business.currency %>)
+  </p>
+
+  <div class="sp-sales-chart-bars">
+    <% @sales_chart_data.each do |item| %>
+      <%
+        amount = item[:total].to_d
+        bar_height = chart_max.positive? ? (amount / chart_max * 100).round : 0
+      %>
+
+      <div class="sp-sales-chart-day">
+        <span class="sp-sales-chart-value">
+          <%= number_with_precision(amount, precision: 0, delimiter: ",") %>
+        </span>
+
+        <div
+          class="sp-sales-chart-bar"
+          style="height: <%= bar_height %>%;">
+        </div>
+
+        <span class="sp-sales-chart-label">
+          <%= item[:date].strftime("%a") %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+
+  <% if chart_max.zero? %>
+    <div class="sp-sales-chart-empty">
+      No sales revenue recorded during the last seven days.
+    </div>
+  <% end %>
+</div>
+
+  <div class="sp-sales-section-heading">
+    <h2>Sales History</h2>
+
+
+    <span class="sp-sales-count">
+      <%= pluralize(@transaction_count, "transaction") %>
+    </span>
   </div>
 
   <% if @sales.any? %>
-    <div style="overflow-x:auto;margin-top:25px;">
-      <table style="width:100%;border-collapse:collapse;background:white;">
+
+    <div class="sp-sales-table-wrap">
+      <table class="sp-sales-table">
+
         <thead>
-          <tr style="background:#f1f5f9;text-align:left;">
-            <th style="padding:14px;">Receipt</th>
-            <th style="padding:14px;">Date</th>
-            <th style="padding:14px;">Items</th>
-            <th style="padding:14px;">Total</th>
-            <th style="padding:14px;">Paid</th>
-            <th style="padding:14px;">Balance</th>
-            <th style="padding:14px;">Status</th>
-            <th style="padding:14px;">Action</th>
+          <tr>
+            <th>Receipt</th>
+            <th>Date</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Action</th>
           </tr>
         </thead>
 
@@ -39,57 +880,69 @@
             <% paid = sale.sale_payments.sum(&:amount) %>
             <% balance = [sale.total_amount - paid, 0].max %>
 
-            <tr style="border-top:1px solid #e2e8f0;">
-              <td style="padding:14px;font-weight:700;">
+            <tr>
+              <td>
                 <%= link_to sale.receipt_number,
                     business_sale_path(@business, sale),
-                    style: "color:#176b55;text-decoration:none;" %>
+                    class: "sp-sales-receipt" %>
               </td>
 
-              <td style="padding:14px;">
+              <td>
                 <%= sale.sold_at.strftime("%d %b %Y, %I:%M %p") %>
               </td>
 
-              <td style="padding:14px;"><%= sale.sale_items.size %></td>
+              <td><%= sale.sale_items.size %></td>
 
-              <td style="padding:14px;">
-                KES <%= number_with_precision(sale.total_amount, precision: 2) %>
+              <td class="sp-sales-amount">
+              <%= @business.currency %> <%= number_with_precision(sale.total_amount, precision: 2, delimiter: ",") %>
               </td>
 
-              <td style="padding:14px;">
-                KES <%= number_with_precision(paid, precision: 2) %>
+              <td class="sp-sales-amount">
+              <%= @business.currency %> <%= number_with_precision(paid, precision: 2, delimiter: ",") %>
               </td>
 
-              <td style="padding:14px;">
-                KES <%= number_with_precision(balance, precision: 2) %>
+              <td class="sp-sales-balance">
+              <%= @business.currency %> <%= number_with_precision(balance, precision: 2, delimiter: ",") %>
               </td>
 
-              <td style="padding:14px;">
-                <span style="padding:5px 9px;border-radius:6px;font-size:12px;font-weight:700;background:<%= sale.status == 'completed' ? '#dcfce7' : sale.status == 'cancelled' ? '#fee2e2' : '#fef3c7' %>;color:<%= sale.status == 'completed' ? '#166534' : sale.status == 'cancelled' ? '#b91c1c' : '#92400e' %>;">
+              <td>
+                <% status_class = case sale.status
+                   when "completed" then "sp-status-completed"
+                   when "partially_paid" then "sp-status-partially-paid"
+                   when "unpaid" then "sp-status-unpaid"
+                   when "cancelled" then "sp-status-cancelled"
+                   else "sp-status-unpaid"
+                   end %>
+
+                <span class="sp-sales-status <%= status_class %>">
                   <%= sale.status.humanize %>
                 </span>
               </td>
 
-              <td style="padding:14px;">
-                <%= link_to "View Receipt",
+              <td>
+                <%= link_to "View Receipt →",
                     business_sale_path(@business, sale),
-                    style: "color:#176b55;font-weight:600;text-decoration:none;" %>
+                    class: "sp-sales-view" %>
               </td>
             </tr>
           <% end %>
         </tbody>
+
       </table>
     </div>
 
   <% else %>
-    <div style="margin-top:25px;padding:30px;background:#f8fafc;border-radius:12px;text-align:center;">
-      <h3>No sales recorded yet</h3>
-      <p style="color:#687386;">Your completed and unpaid sales will appear here.</p>
 
-      <%= link_to "Record Your First Sale",
+    <div class="sp-sales-empty">
+      <div class="sp-sales-empty-icon">▤</div>
+      <h3>No sales recorded yet</h3>
+      <p>Your sales transactions and payment records will appear here.</p>
+
+      <%= link_to "＋ Record Your First Sale",
           new_business_sale_path(@business),
-          style: "display:inline-block;margin-top:10px;padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+          class: "sp-sales-primary" %>
     </div>
+
   <% end %>
 
 </div>

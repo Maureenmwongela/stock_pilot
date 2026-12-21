@@ -81,4 +81,69 @@ class BusinessesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to login_path
   end
 
+  test "should get edit for own business" do
+    business = businesses(:one)
+
+    get edit_business_path(business)
+
+    assert_response :success
+    assert_select "h1", "Edit Business Details"
+  end
+
+  test "should update business details including currency" do
+    business = businesses(:one)
+
+    patch business_path(business), params: {
+      business: {
+        name: "Updated Business",
+        business_type: "Wholesale",
+        currency: "USD",
+        phone: "0798765432",
+        email: "updated@example.com",
+        address: "Mombasa"
+      }
+    }
+
+    business.reload
+
+    assert_equal "Updated Business", business.name
+    assert_equal "Wholesale", business.business_type
+    assert_equal "USD", business.currency
+    assert_equal "0798765432", business.phone
+    assert_equal "updated@example.com", business.email
+    assert_equal "Mombasa", business.address
+
+    assert_redirected_to business_dashboard_path(business)
+  end
+
+  test "should reject invalid business updates" do
+    business = businesses(:one)
+
+    patch business_path(business), params: {
+      business: {
+        name: "",
+        currency: "USD"
+      }
+    }
+
+    assert_response :unprocessable_content
+    assert_not business.reload.name.blank?
+  end
+
+  test "should not allow editing another user's business" do
+    business = businesses(:two)
+
+    get edit_business_path(business)
+
+    assert_response :not_found
+
+    patch business_path(business), params: {
+      business: {
+        name: "Unauthorized Change"
+      }
+    }
+
+    assert_response :not_found
+    assert_not_equal "Unauthorized Change", business.reload.name
+  end
 end

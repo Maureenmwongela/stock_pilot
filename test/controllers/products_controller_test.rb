@@ -129,32 +129,38 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Updated Product", @product.name
   end
 
-  test "should destroy product" do
-    assert_difference("Product.count", -1) do
-      delete business_product_path(@business, @product)
+  test "should prevent deleting product with stock activity" do
+    assert_no_difference("Product.count") do
+      assert_no_difference("StockMovement.count") do
+        delete business_product_path(@business, @product)
+      end
     end
 
     assert_redirected_to business_products_path(@business)
+    assert_not @product.reload.archived?
   end
-  test "should delete product with only opening stock movement" do
-  StockMovement.create!(
-    product: @product,
-    user: @user,
-    movement_type: "opening_stock",
-    quantity_change: @product.quantity,
-    quantity_before: 0,
-    quantity_after: @product.quantity,
-    notes: "Opening stock"
-  )
+  test "should preserve opening stock movement when deletion is attempted" do
+    movement = StockMovement.create!(
+      product: @product,
+      user: @user,
+      movement_type: "opening_stock",
+      quantity_change: @product.quantity,
+      quantity_before: 0,
+      quantity_after: @product.quantity,
+      notes: "Opening stock"
+    )
 
-  assert_difference("Product.count", -1) do
-    assert_difference("StockMovement.count", -1) do
-      delete business_product_path(@business, @product)
+    assert_no_difference("Product.count") do
+      assert_no_difference("StockMovement.count") do
+        delete business_product_path(@business, @product)
+      end
     end
+
+    assert_redirected_to business_products_path(@business)
+    assert Product.exists?(@product.id)
+    assert StockMovement.exists?(movement.id)
   end
 
-  assert_redirected_to business_products_path(@business)
-end
 
 test "should prevent deletion when product has genuine stock activity" do
   quantity_before = @product.quantity
@@ -335,4 +341,27 @@ end
     assert_equal movement_count, @product.stock_movements.count
     assert @product.reload.archived?
   end
+
+  test "should not allow editing an archived product" do
+    @product.archive!
+
+    get edit_business_product_path(@business, @product)
+
+    assert_redirected_to archived_business_products_path(@business)
+    assert @product.reload.archived?
+  end
+
+  test "should not allow updating an archived product" do
+    @product.archive!
+    original_name = @product.name
+
+    patch business_product_path(@business, @product), params: {
+      product: { name: "Changed Archived Product" }
+    }
+
+    assert_redirected_to archived_business_products_path(@business)
+    assert_equal original_name, @product.reload.name
+    assert @product.archived?
+  end
+
 end

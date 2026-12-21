@@ -1,57 +1,225 @@
-```erb
-<div style="max-width: 650px; margin: 50px auto; padding: 35px; background: white; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,0.06);">
-  <h1 style="font-size: 28px; color: #172554; margin-bottom: 8px;">Register Your Business</h1>
 
-  <p style="color: #64748b; margin-bottom: 30px;">
-    Add your business to StockPilot to start managing your operations.
-  </p>
+<style>
+  .sp-business-new {
+    min-height: 100vh;
+    margin: -8px;
+    padding: 45px 20px;
+    background: #f3f7f5;
+    font-family: Inter, Arial, sans-serif;
+    color: #172033;
+  }
 
-  <% if @business.errors.any? %>
-    <div style="background: #fee2e2; color: #991b1b; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-      <strong>Please correct the following errors:</strong>
-      <ul>
-        <% @business.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+  .sp-new-card {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 38px;
+    background: white;
+    border: 1px solid #e0eae4;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(16, 47, 43, .06);
+  }
+
+  .sp-new-heading h1 {
+    color: #145c49;
+    font-size: 30px;
+    font-weight: 900;
+    margin: 0 0 10px;
+  }
+
+  .sp-new-heading p {
+    color: #718078;
+    line-height: 1.6;
+    margin: 0 0 30px;
+  }
+
+  .sp-new-field {
+    margin-bottom: 21px;
+  }
+
+  .sp-new-field label {
+    display: block;
+    color: #263b32;
+    font-size: 14px;
+    font-weight: 750;
+    margin-bottom: 8px;
+  }
+
+  .sp-new-field input,
+  .sp-new-field select,
+  .sp-new-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d5e2da;
+    border-radius: 9px;
+    background: #fbfdfb;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .sp-new-field input:focus,
+  .sp-new-field select:focus,
+  .sp-new-field textarea:focus {
+    border-color: #176b55;
+    box-shadow: 0 0 0 3px rgba(23, 107, 85, .10);
+  }
+
+  .sp-new-field textarea {
+    resize: vertical;
+  }
+
+  .sp-new-error {
+    background: #fff0f0;
+    color: #991b1b;
+    padding: 16px 18px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    margin-bottom: 25px;
+  }
+
+  .sp-new-error ul {
+    margin-bottom: 0;
+  }
+
+  .sp-new-help {
+    display: block;
+    margin-top: 8px;
+    color: #87958e;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .sp-new-submit {
+    width: 100%;
+    padding: 15px;
+    background: #176b55;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+  }
+
+  .sp-new-submit:hover {
+    background: #104b3d;
+    transform: translateY(-2px);
+  }
+
+  .sp-new-back {
+    display: block;
+    margin-top: 23px;
+    text-align: center;
+    color: #176b55;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sp-new-back:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    .sp-business-new {
+      padding: 25px 12px;
+    }
+
+    .sp-new-card {
+      padding: 25px 19px;
+    }
+  }
+</style>
+
+<div class="sp-business-new">
+  <div class="sp-new-card">
+
+    <div class="sp-new-heading">
+      <h1>Register Your Business</h1>
+      <p>Add your business to StockPilot to start managing your operations.</p>
     </div>
-  <% end %>
 
-  <%= form_with model: @business, local: true do |form| %>
-    <div style="margin-bottom: 20px;">
-      <%= form.label :name, "Business Name", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.text_field :name, required: true, placeholder: "e.g. Maureen's Retail Shop", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
-    </div>
+    <% if @business.errors.any? %>
+      <div class="sp-new-error">
+        <strong>Please correct the following errors:</strong>
+        <ul>
+          <% @business.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
 
-    <div style="margin-bottom: 20px;">
-      <%= form.label :business_type, "Business Type", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.select :business_type, options_for_select(Business::BUSINESS_TYPES, @business.business_type), { prompt: "Select business type" }, { required: true, style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" } %>
-    </div>
+    <%= form_with model: @business, local: true do |form| %>
 
-    <div style="margin-bottom: 20px;">
-      <%= form.label :phone, "Phone Number", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.telephone_field :phone, autocomplete: "tel", placeholder: "Business phone number", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
-    </div>
+      <div class="sp-new-field">
+        <%= form.label :name, "Business Name" %>
+        <%= form.text_field :name,
+            required: true,
+            placeholder: "e.g. Maureen's Retail Shop" %>
+      </div>
 
-    <div style="margin-bottom: 20px;">
-      <%= form.label :email, "Business Email", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.email_field :email, autocomplete: "email", placeholder: "business@example.com", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
-    </div>
+      <div class="sp-new-field">
+        <%= form.label :business_type, "Business Type" %>
+        <%= form.select :business_type,
+            Business::BUSINESS_TYPES,
+            { prompt: "Select business type" },
+            { required: true } %>
+      </div>
 
-    <div style="margin-bottom: 25px;">
-      <%= form.label :address, "Business Address", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.text_area :address, rows: 3, placeholder: "Enter your business location", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
-    </div>
-    <div style="margin-bottom: 25px;">
-      <%= form.label :logo, "Business Logo (Optional)", style: "display:block; font-weight:600; margin-bottom:8px;" %>
-      <%= form.file_field :logo, accept: "image/png,image/jpeg,image/webp", style: "width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" %>
-      <small style="color:#64748b;">Upload your business logo to display it on PDF receipts.</small>
-    </div>
-    <%= form.submit "Register Business", style: "width:100%; padding:14px; background:#2563eb; color:white; border:none; border-radius:8px; font-weight:600; cursor:pointer;" %>
-  <% end %>
+      <div class="sp-new-field">
+        <%= form.label :currency, "Business Currency" %>
+        <%= form.select :currency,
+            Business::CURRENCIES.map { |code, label| [label, code] },
+            {},
+            { required: true } %>
+        <small class="sp-new-help">
+          Choose the currency your business uses for prices, sales and reports.
+        </small>
+      </div>
 
-  <div style="margin-top:20px; text-align:center;">
-    <%= link_to "Back to Home", root_path, style: "color:#2563eb; text-decoration:none;" %>
+      <div class="sp-new-field">
+        <%= form.label :phone, "Phone Number" %>
+        <%= form.telephone_field :phone,
+            autocomplete: "tel",
+            placeholder: "Business phone number" %>
+      </div>
+
+      <div class="sp-new-field">
+        <%= form.label :email, "Business Email" %>
+        <%= form.email_field :email,
+            autocomplete: "email",
+            placeholder: "business@example.com" %>
+      </div>
+
+      <div class="sp-new-field">
+        <%= form.label :address, "Business Address" %>
+        <%= form.text_area :address,
+            rows: 3,
+            placeholder: "Enter your business location" %>
+      </div>
+
+      <div class="sp-new-field">
+        <%= form.label :logo, "Business Logo (Optional)" %>
+        <%= form.file_field :logo,
+            accept: "image/png,image/jpeg,image/webp" %>
+        <small class="sp-new-help">
+          Upload your business logo to display it on your dashboard and PDF receipts.
+        </small>
+      </div>
+
+      <%= form.submit "Register Business",
+          class: "sp-new-submit" %>
+
+    <% end %>
+
+    <%= link_to "← Back to Home",
+        root_path,
+        class: "sp-new-back" %>
+
   </div>
 </div>
-```

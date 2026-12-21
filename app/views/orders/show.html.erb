@@ -1,0 +1,212 @@
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Order <%= @order.order_number %></h1>
+      <p>
+        Created <%= @order.created_at.strftime("%d %B %Y at %I:%M %p") %>
+      </p>
+    </div>
+
+    <%= link_to "Back to Orders",
+                business_orders_path(@business),
+                class: "sp-back" %>
+  </div>
+
+  <% if @order.errors.any? %>
+    <div class="sp-alert sp-alert-error">
+      <ul>
+        <% @order.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Order Status -->
+  <div class="sp-form-section sp-order-status-section">
+    <div class="sp-order-status-heading">
+      <div>
+        <span class="sp-detail-label">ORDER STATUS</span>
+        <h2>Fulfilment Progress</h2>
+      </div>
+
+      <span class="sp-status sp-status-<%= @order.status %>">
+        <%= @order.status.humanize %>
+      </span>
+    </div>
+
+    <% unless @order.sale_id.present? || %w[completed cancelled].include?(@order.status) %>
+      <% allowed_transitions = {
+        "pending" => %w[confirmed cancelled],
+        "confirmed" => %w[in_progress cancelled],
+        "in_progress" => %w[ready cancelled],
+        "ready" => %w[cancelled]
+      } %>
+
+      <% next_statuses = allowed_transitions.fetch(@order.status, []) %>
+
+      <% if next_statuses.any? %>
+        <%= form_with model: [@business, @order],
+                      method: :patch,
+                      local: true do |f| %>
+          <div class="sp-status-update">
+            <div class="sp-field">
+              <%= f.label :status, "Move order to" %>
+              <%= f.select :status,
+                           next_statuses.map { |status| [status.humanize, status] },
+                           {},
+                           required: true %>
+            </div>
+
+            <div class="sp-field">
+              <label>&nbsp;</label>
+              <%= f.submit "Update Status", class: "sp-button" %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if @order.fulfilment_allowed? %>
+      <div class="sp-fulfilment-panel">
+        <div>
+          <h3>Ready for fulfilment</h3>
+          <p>
+            Completing this order will create a sale and deduct the ordered
+            quantities from your inventory.
+          </p>
+        </div>
+
+        <%= button_to "Fulfil Order",
+                      fulfil_business_order_path(@business, @order),
+                      method: :post,
+                      class: "sp-button sp-fulfil-button",
+                      data: {
+                        turbo_confirm: "Fulfil this order and deduct the ordered quantities from stock?"
+                      } %>
+      </div>
+    <% elsif @order.sale.present? %>
+      <div class="sp-fulfilled-notice">
+        <strong>Order fulfilled successfully.</strong>
+        <span>
+          <%= link_to "View Sale",
+                      business_sale_path(@business, @order.sale) %>
+        </span>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Customer Details -->
+  <div class="sp-form-section">
+    <div class="sp-detail-section-heading">
+      <h2>Customer Details</h2>
+      <p>Contact and fulfilment information for this order.</p>
+    </div>
+
+    <div class="sp-detail-grid">
+      <div class="sp-detail-card">
+        <span class="sp-detail-label">CUSTOMER NAME</span>
+        <strong><%= @order.customer_name %></strong>
+      </div>
+
+      <div class="sp-detail-card">
+        <span class="sp-detail-label">PHONE NUMBER</span>
+        <strong><%= @order.customer_phone.presence || "Not provided" %></strong>
+      </div>
+
+      <div class="sp-detail-card">
+        <span class="sp-detail-label">EMAIL ADDRESS</span>
+        <strong><%= @order.customer_email.presence || "Not provided" %></strong>
+      </div>
+
+      <div class="sp-detail-card">
+        <span class="sp-detail-label">EXPECTED FULFILMENT</span>
+        <strong>
+          <%= @order.expected_at&.strftime("%d %B %Y at %I:%M %p") || "Not specified" %>
+        </strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered Products -->
+  <div class="sp-form-section">
+    <div class="sp-detail-section-heading">
+      <h2>Ordered Products</h2>
+      <p>Products and quantities requested by the customer.</p>
+    </div>
+
+    <div class="sp-table-wrapper">
+      <table class="sp-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @order_items.each do |item| %>
+            <tr>
+              <td><strong><%= item.product_name %></strong></td>
+              <td><%= item.quantity %></td>
+              <td><%= number_to_currency(item.unit_price, unit: "#{@business.currency} ") %></td>
+              <td><strong><%= number_to_currency(item.total_price,unit: "#{@business.currency} " ) %></strong></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sp-order-totals">
+      <div>
+        <span>Subtotal</span>
+        <strong><%= number_to_currency(@order.subtotal,unit: "#{@business.currency} " ) %></strong>
+      </div>
+
+      <div>
+        <span>Discount</span>
+        <strong><%= number_to_currency(@order.discount_amount, unit: "#{@business.currency} ") %></strong>
+      </div>
+
+      <div class="sp-order-grand-total">
+        <span>Order Total</span>
+        <strong><%= number_to_currency(@order.total_amount, unit: "#{@business.currency} ") %></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Notes -->
+  <% if @order.notes.present? %>
+    <div class="sp-form-section">
+      <div class="sp-detail-section-heading">
+        <h2>Order Notes</h2>
+        <p>Additional information recorded for this order.</p>
+      </div>
+
+      <div class="sp-order-notes">
+        <%= simple_format(@order.notes) %>
+      </div>
+    </div>
+  <% end %>
+
+  <!-- Linked Sale -->
+  <% if @order.sale.present? %>
+    <div class="sp-form-section">
+      <div class="sp-detail-section-heading">
+        <h2>Linked Sale</h2>
+        <p>This order has been converted into a sale.</p>
+      </div>
+
+      <div class="sp-linked-sale">
+        <span>Sale Receipt</span>
+        <%= link_to @order.sale.receipt_number,
+                    business_sale_path(@business, @order.sale) %>
+      </div>
+    </div>
+  <% end %>
+
+</div>

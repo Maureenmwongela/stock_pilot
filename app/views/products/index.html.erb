@@ -1,143 +1,549 @@
 
-<div style="font-family:Inter,Arial,sans-serif;max-width:1100px;margin:40px auto;padding:20px;color:#172033;">
+<style>
+  .sp-products {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 25px;
+    font-family: Inter, Arial, sans-serif;
+    color: #24352f;
+  }
 
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;">
-    <div>
-      <h1 style="color:#176b55;"><%= @business.name %> — Products</h1>
-      <p style="color:#687386;">Manage your business inventory.</p>
-      <p style="color:#b91c1c;font-weight:700;">
-        <%= @low_stock_products_count %> product(s) need restocking.
-      </p>
-    </div>
+  .sp-products-header {
+    background: linear-gradient(135deg, #e3f2e9, #f4f8f3);
+    border: 1px solid #dcebe0;
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 28px;
+  }
 
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <%= link_to "Add New Product",
-          new_business_product_path(@business),
-          style: "display:inline-block;padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  .sp-products-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
 
-      <%= link_to "Archived Products",
-          archived_business_products_path(@business),
-          style: "padding:12px 16px;background:#f1f5f9;color:#176b55;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  .sp-products-logo,
+  .sp-products-logo-placeholder {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    border-radius: 17px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #dcebe0;
+    padding: 5px;
+    box-shadow: 0 4px 12px rgba(28, 65, 47, .08);
+  }
 
-      <%= link_to "Dashboard",
-          business_dashboard_path(@business),
-          style: "color:#176b55;text-decoration:none;font-weight:600;" %>
+  .sp-products-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #176b55;
+    font-size: 23px;
+    font-weight: 800;
+  }
+
+  .sp-products-eyebrow {
+    color: #438267;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+  }
+
+  .sp-products-header h1 {
+    color: #176b55;
+    font-size: 30px;
+    margin: 0;
+  }
+
+  .sp-products-description {
+    color: #527565;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 17px 0 0;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  .sp-products-header-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .sp-products-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sp-products-primary,
+  .sp-products-secondary,
+  .sp-products-dashboard {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s;
+  }
+
+  .sp-products-primary {
+    background: #176b55;
+    color: white;
+  }
+
+  .sp-products-primary:hover {
+    background: #105440;
+    transform: translateY(-2px);
+  }
+
+  .sp-products-secondary {
+    background: white;
+    color: #176b55;
+    border: 1px solid #dce9df;
+  }
+
+  .sp-products-dashboard {
+    color: #176b55;
+    border: 1px solid #cbded0;
+    background: transparent;
+  }
+
+  .sp-products-alert {
+    color: #b94b43;
+    background: #fff0ed;
+    border: 1px solid #f3d6d0;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sp-products-alert.safe {
+    color: #28744e;
+    background: #eaf6ed;
+    border-color: #d4ead9;
+  }
+
+  .sp-products-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px;
+    margin-bottom: 22px;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .04);
+  }
+
+  .sp-products-search input[type="text"],
+  .sp-products-search select {
+    min-width: 160px;
+    padding: 12px 14px;
+    border: 1px solid #d7e2da;
+    border-radius: 9px;
+    background: #fbfdfb;
+    color: #24352f;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .sp-products-search input[type="text"] {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .sp-products-search input:focus,
+  .sp-products-search select:focus {
+    border-color: #438267;
+    box-shadow: 0 0 0 3px rgba(67, 130, 103, .1);
+  }
+
+  .sp-products-apply {
+    padding: 12px 20px;
+    background: #176b55;
+    color: white;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp-products-clear {
+    display: inline-block;
+    padding: 11px 16px;
+    color: #176b55;
+    border: 1px solid #b9d4c3;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-products-table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 25px 2px 14px;
+  }
+
+  .sp-products-table-heading h2 {
+    font-size: 19px;
+    margin: 0;
+    color: #24352f;
+  }
+
+  .sp-products-table-count {
+    color: #438267;
+    background: #e8f4ec;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sp-products-table-wrap {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-products-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    background: white;
+  }
+
+  .sp-products-table th {
+    padding: 16px 14px;
+    background: #edf5ef;
+    color: #416c55;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .sp-products-table td {
+    padding: 16px 14px;
+    border-top: 1px solid #edf1ed;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .sp-products-table tbody tr {
+    transition: background .2s;
+  }
+
+  .sp-products-table tbody tr:hover {
+    background: #f8fbf8;
+  }
+
+  .sp-product-name {
+    color: #176b55;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .sp-product-name:hover {
+    text-decoration: underline;
+  }
+
+  .sp-stock-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .sp-stock-good {
+    background: #e4f5e9;
+    color: #28744e;
+  }
+
+  .sp-stock-low {
+    background: #fff0ed;
+    color: #bd5148;
+  }
+
+  .sp-product-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sp-product-row-actions form {
+    margin: 0;
+  }
+
+  .sp-product-edit {
+    color: #176b55;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 8px 5px;
+  }
+
+  .sp-product-archive,
+  .sp-product-delete {
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp-product-archive {
+    background: #fff3df;
+    color: #a9620b;
+    border: 1px solid #f3dfbd;
+  }
+
+  .sp-product-delete {
+    background: #fff0ed;
+    color: #bd5148;
+    border: 1px solid #f4d8d4;
+  }
+
+  .sp-product-empty {
+    text-align: center;
+    padding: 50px 20px;
+    background: white;
+    border: 1px dashed #cbded0;
+    border-radius: 17px;
+    color: #718078;
+  }
+
+  .sp-product-empty-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .sp-product-empty h3 {
+    color: #176b55;
+    margin: 0 0 9px;
+  }
+
+  .sp-product-empty p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .sp-products {
+      margin: 20px auto;
+      padding: 14px;
+    }
+
+    .sp-products-header {
+      padding: 22px;
+    }
+
+    .sp-products-header h1 {
+      font-size: 24px;
+    }
+
+    .sp-products-logo,
+    .sp-products-logo-placeholder {
+      width: 60px;
+      height: 60px;
+      min-width: 60px;
+    }
+
+    .sp-products-header-bottom {
+      align-items: flex-start;
+    }
+
+    .sp-products-actions {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="sp-products">
+
+  <div class="sp-products-header">
+
+  <div class="sp-products-brand">
+  <% if @business.logo.attached? %>
+    <%= image_tag @business.logo,
+        class: "sp-products-logo",
+        alt: "#{@business.name} logo" %>
+  <% else %>
+    <div class="sp-products-logo-placeholder">SP</div>
+  <% end %>
+
+  <div>
+    <div class="sp-products-eyebrow">StockPilot · Inventory Management</div>
+    <h1><%= @business.name %></h1>
+  </div>
+</div>
+
+    <p class="sp-products-description">
+      <strong><em>Manage your products, monitor stock levels and keep your business inventory organised.</em></strong>
+    </p>
+
+    <div class="sp-products-header-bottom">
+
+      <div class="sp-products-alert <%= 'safe' if @low_stock_products_count.zero? %>">
+        <% if @low_stock_products_count.zero? %>
+          ✓ All products are sufficiently stocked.
+        <% else %>
+          <%= @low_stock_products_count %> product(s) need restocking.
+        <% end %>
+      </div>
+
+      <div class="sp-products-actions">
+        <%= link_to "＋ Add New Product",
+            new_business_product_path(@business),
+            class: "sp-products-primary" %>
+
+        <%= link_to "Archived Products",
+            archived_business_products_path(@business),
+            class: "sp-products-secondary" %>
+
+              <%= link_to "← Dashboard",
+              business_dashboard_path(@business),
+              class: "sp-products-dashboard" %>
+      </div>
+
     </div>
   </div>
 
-  <!-- Search and Filter -->
-  <div style="margin-top:25px;">
-    <%= form_with url: business_products_path(@business),
-                  method: :get,
-                  local: true,
-                  style: "display:flex;gap:10px;flex-wrap:wrap;" do |form| %>
+  <%= form_with url: business_products_path(@business),
+                method: :get,
+                local: true,
+                class: "sp-products-search" do |form| %>
 
-      <%= form.text_field :search,
-          value: params[:search],
-          placeholder: "Search by product name or SKU...",
-          style: "flex:1;min-width:220px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+    <%= form.text_field :search,
+        value: params[:search],
+        placeholder: "Search by product name or SKU..." %>
 
-      <%= form.select :filter,
-          options_for_select(
-            [["All Products", ""], ["Low Stock Only", "low_stock"]],
-            params[:filter]
-          ),
-          {},
-          style: "padding:12px;border:1px solid #cbd5e1;border-radius:8px;" %>
+    <%= form.select :filter,
+        options_for_select(
+          [["All Products", ""], ["Low Stock Only", "low_stock"]],
+          params[:filter]
+        ),
+        {} %>
 
-      <%= form.submit "Apply",
-          style: "padding:12px 20px;background:#176b55;color:white;border:0;border-radius:8px;cursor:pointer;font-weight:700;" %>
+    <%= form.submit "Apply", class: "sp-products-apply" %>
 
-      <%= link_to "Clear",
-          business_products_path(@business),
-          style: "padding:12px 16px;color:#176b55;text-decoration:none;border:1px solid #176b55;border-radius:8px;" %>
-    <% end %>
+    <%= link_to "Clear",
+        business_products_path(@business),
+        class: "sp-products-clear" %>
+  <% end %>
+
+  <div class="sp-products-table-heading">
+    <h2>Your Products</h2>
+
+    <span class="sp-products-table-count">
+      <%= pluralize(@products.size, "product") %>
+    </span>
   </div>
 
   <% if @products.any? %>
-    <div style="overflow-x:auto;margin-top:25px;">
-      <table style="width:100%;border-collapse:collapse;background:white;">
+
+    <div class="sp-products-table-wrap">
+      <table class="sp-products-table">
+
         <thead>
-          <tr style="background:#f1f5f9;text-align:left;">
-            <th style="padding:14px;">Product</th>
-            <th style="padding:14px;">SKU</th>
-            <th style="padding:14px;">Category</th>
-            <th style="padding:14px;">Cost Price</th>
-            <th style="padding:14px;">Selling Price</th>
-            <th style="padding:14px;">Quantity</th>
-            <th style="padding:14px;">Actions</th>
+          <tr>
+            <th>Product</th>
+            <th>SKU</th>
+            <th>Category</th>
+            <th>Cost Price</th>
+            <th>Selling Price</th>
+            <th>Quantity</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
         <tbody>
           <% @products.each do |product| %>
-            <tr style="border-top:1px solid #e2e8f0;">
-              <td style="padding:14px;font-weight:700;">
+            <tr>
+
+              <td>
                 <%= link_to product.name,
                     business_product_path(@business, product),
-                    style: "color:#176b55;text-decoration:none;" %>
+                    class: "sp-product-name" %>
               </td>
 
-              <td style="padding:14px;"><%= product.sku %></td>
+              <td><%= product.sku %></td>
 
-              <td style="padding:14px;"><%= product.category.name %></td>
+              <td><%= product.category.name %></td>
 
-              <td style="padding:14px;">
-                KES <%= number_with_precision(product.cost_price, precision: 2) %>
+              <td>
+              <%= @business.currency %> <%= number_with_precision(product.cost_price, precision: 2) %>
               </td>
 
-              <td style="padding:14px;">
-                KES <%= number_with_precision(product.selling_price, precision: 2) %>
+              <td>
+              <%= @business.currency %> <%= number_with_precision(product.selling_price, precision: 2) %>
               </td>
 
-              <td style="padding:14px;">
+              <td>
                 <strong><%= product.quantity %></strong>
 
                 <% if product.quantity <= product.low_stock_threshold %>
-                  <span style="display:inline-block;margin-left:6px;padding:4px 8px;background:#fee2e2;color:#b91c1c;border-radius:5px;font-size:12px;font-weight:700;">
-                    Low Stock
-                  </span>
+                  <span class="sp-stock-badge sp-stock-low">Low Stock</span>
                 <% else %>
-                  <span style="display:inline-block;margin-left:6px;padding:4px 8px;background:#dcfce7;color:#166534;border-radius:5px;font-size:12px;font-weight:700;">
-                    In Stock
-                  </span>
+                  <span class="sp-stock-badge sp-stock-good">In Stock</span>
                 <% end %>
               </td>
 
-              <td style="padding:14px;white-space:nowrap;">
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <td>
+                <div class="sp-product-row-actions">
+
                   <%= link_to "Edit",
                       edit_business_product_path(@business, product),
-                      style: "color:#176b55;font-weight:600;text-decoration:none;" %>
+                      class: "sp-product-edit" %>
 
                   <%= button_to "Archive",
                       archive_business_product_path(@business, product),
                       method: :patch,
                       data: { turbo_confirm: "Archive this product? Its stock history will be preserved." },
-                      style: "padding:7px 10px;background:#d97706;color:white;border:0;border-radius:6px;cursor:pointer;" %>
+                      class: "sp-product-archive" %>
 
                   <% if product.can_be_permanently_deleted? %>
                     <%= button_to "Delete",
                         business_product_path(@business, product),
                         method: :delete,
                         data: { turbo_confirm: "Permanently delete this product and its opening-stock record?" },
-                        style: "padding:7px 10px;background:#dc2626;color:white;border:0;border-radius:6px;cursor:pointer;" %>
+                        class: "sp-product-delete" %>
                   <% end %>
+
                 </div>
               </td>
+
             </tr>
           <% end %>
         </tbody>
+
       </table>
     </div>
 
   <% else %>
-    <div style="margin-top:25px;padding:30px;background:#f8fafc;border-radius:12px;text-align:center;">
+
+    <div class="sp-product-empty">
+      <div class="sp-product-empty-icon">▦</div>
       <h3>No products found</h3>
-      <p style="color:#687386;">
-        No products match your search or selected filter.
-      </p>
+      <p>No products match your search or selected filter.</p>
     </div>
+
   <% end %>
 
 </div>

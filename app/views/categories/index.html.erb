@@ -1,43 +1,337 @@
-<div style="max-width:900px;margin:40px auto;padding:20px;">
-  <h1 style="color:#176b55;">
-    <%= @business.name %> — Categories
-  </h1>
 
-  <p style="color:#64748b;">
-    Manage the product categories for this business.
-  </p>
+<style>
+  .sp-categories {
+    max-width: 1050px;
+    margin: 40px auto;
+    padding: 25px;
+    color: #24352f;
+    font-family: Inter, Arial, sans-serif;
+  }
 
-  <div style="margin:25px 0;">
-    <%= link_to "Add New Category",
-        new_business_category_path(@business),
-        style: "display:inline-block;padding:12px 20px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+  .sp-cat-header {
+    background: linear-gradient(135deg, #e3f2e9, #f4f8f3);
+    border: 1px solid #dcebe0;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 28px;
+  }
 
-    <%= link_to "Back to Business Dashboard",
-        business_dashboard_path(@business),
-        style: "margin-left:10px;color:#176b55;text-decoration:none;font-weight:600;" %>
+  .sp-cat-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .sp-cat-business-logo,
+  .sp-cat-logo-placeholder {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    border-radius: 16px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #dcebe0;
+    padding: 5px;
+  }
+
+  .sp-cat-logo-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #176b55;
+    font-size: 23px;
+    font-weight: 800;
+  }
+
+  .sp-cat-eyebrow {
+    color: #438267;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .sp-cat-header h1 {
+    color: #176b55;
+    font-size: 30px;
+    margin: 0;
+  }
+
+  .sp-cat-description {
+    color: #527565;
+    font-size: 15px;
+    line-height: 1.7;
+    margin: 18px 0 0;
+  }
+
+  .sp-cat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .sp-cat-primary,
+  .sp-cat-back {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-cat-primary {
+    background: #176b55;
+    color: white;
+  }
+
+  .sp-cat-primary:hover {
+    background: #105440;
+  }
+
+  .sp-cat-back {
+    color: #176b55;
+    background: white;
+    border: 1px solid #dce9df;
+  }
+
+  .sp-cat-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 2px 16px;
+  }
+
+  .sp-cat-section-heading h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+
+  .sp-cat-count {
+    color: #438267;
+    background: #e8f4ec;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sp-cat-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .045);
+  }
+
+  .sp-cat-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+  }
+
+  .sp-cat-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #edf6ef;
+    color: #176b55;
+    font-size: 21px;
+  }
+
+  .sp-cat-info strong {
+    display: block;
+    font-size: 16px;
+    color: #24352f;
+    margin-bottom: 5px;
+  }
+
+  .sp-cat-info p {
+    margin: 0;
+    color: #839188;
+    font-size: 13px;
+  }
+
+  .sp-cat-card-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  .sp-cat-edit {
+    display: inline-block;
+    padding: 9px 15px;
+    background: #edf6ef;
+    color: #176b55;
+    border: 1px solid #d5e9da;
+    border-radius: 9px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 13px;
+  }
+
+  .sp-cat-delete form {
+    margin: 0;
+  }
+
+  .sp-cat-delete button {
+    padding: 9px 15px;
+    background: #fff2f0;
+    color: #bd5148;
+    border: 1px solid #f4d8d4;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp-cat-empty {
+    text-align: center;
+    padding: 45px 20px;
+    background: white;
+    border: 1px dashed #cbded0;
+    border-radius: 17px;
+    color: #718078;
+  }
+
+  .sp-cat-empty-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+  }
+
+  .sp-cat-empty h3 {
+    color: #176b55;
+    margin: 0 0 8px;
+  }
+
+  .sp-cat-empty p {
+    margin: 0 0 20px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .sp-categories {
+      margin: 20px auto;
+      padding: 14px;
+    }
+
+    .sp-cat-header {
+      padding: 22px;
+    }
+
+    .sp-cat-header h1 {
+      font-size: 24px;
+    }
+
+    .sp-cat-card {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .sp-cat-business-logo,
+    .sp-cat-logo-placeholder {
+      width: 60px;
+      height: 60px;
+      min-width: 60px;
+    }
+  }
+</style>
+
+<div class="sp-categories">
+  <div class="sp-cat-header">
+    <div class="sp-cat-brand">
+      <% if @business.logo.attached? %>
+        <%= image_tag @business.logo,
+            class: "sp-cat-business-logo",
+            alt: "#{@business.name} logo" %>
+      <% else %>
+        <div class="sp-cat-logo-placeholder">SP</div>
+      <% end %>
+
+      <div>
+        <div class="sp-cat-eyebrow">
+          StockPilot · Inventory Management
+        </div>
+        <h1><%= @business.name %></h1>
+      </div>
+    </div>
+
+    <p class="sp-cat-description">
+      Organise your inventory into categories to make products easier
+      to manage and track.
+    </p>
+
+    <div class="sp-cat-actions">
+      <%= link_to "Add New Category",
+          new_business_category_path(@business),
+          class: "sp-cat-primary" %>
+
+      <%= link_to "Back to Dashboard",
+          business_dashboard_path(@business),
+          class: "sp-cat-back" %>
+    </div>
+  </div>
+
+  <div class="sp-cat-section-heading">
+    <h2>Inventory Categories</h2>
+
+    <span class="sp-cat-count">
+      <%= pluralize(@categories.count, "Category") %>
+    </span>
   </div>
 
   <% if @categories.any? %>
     <% @categories.each do |category| %>
-      <div style="padding:18px;margin-bottom:12px;background:white;border:1px solid #e2e8f0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-      <strong><%= category.name %></strong>
-      <p style="margin:5px 0 0;color:#64748b;font-size:13px;">
-        <%= pluralize(category.products.count, "product") %>
-      </p>
-    </div>
+      <div class="sp-cat-card">
+        <div class="sp-cat-info">
+          <div class="sp-cat-icon">▦</div>
 
+          <div>
+            <strong><%= category.name %></strong>
+            <p>Inventory category</p>
+          </div>
+        </div>
 
-        <%= button_to "Delete",
-            business_category_path(@business, category),
-            method: :delete,
-            data: { turbo_confirm: "Are you sure you want to delete this category?" },
-            style: "padding:8px 14px;background:#dc2626;color:white;border:0;border-radius:6px;cursor:pointer;" %>
+        <div class="sp-cat-card-actions">
+          <%= link_to "Edit",
+              edit_business_category_path(@business, category),
+              class: "sp-cat-edit" %>
+
+          <div class="sp-cat-delete">
+            <%= button_to "Delete",
+                business_category_path(@business, category),
+                method: :delete,
+                form: {
+                  data: {
+                    turbo_confirm: "Are you sure you want to delete this category?"
+                  }
+                } %>
+          </div>
+        </div>
       </div>
     <% end %>
   <% else %>
-    <p style="padding:25px;background:#f8fafc;border-radius:10px;color:#64748b;">
-      No categories have been created yet.
-    </p>
+    <div class="sp-cat-empty">
+      <div class="sp-cat-empty-icon">▦</div>
+      <h3>No categories yet</h3>
+      <p>Create your first category to start organising your products.</p>
+
+      <%= link_to "Create First Category",
+          new_business_category_path(@business),
+          class: "sp-cat-primary" %>
+    </div>
   <% end %>
 </div>

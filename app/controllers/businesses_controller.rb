@@ -1,5 +1,11 @@
+
 class BusinessesController < ApplicationController
   before_action :require_login
+  before_action :set_business, only: [:edit, :update]
+
+  def index
+    @businesses = current_user.businesses.order(created_at: :desc)
+  end
 
   def new
     @business = current_user.businesses.new
@@ -15,12 +21,29 @@ class BusinessesController < ApplicationController
     end
   end
 
+  def edit
+  end
+
+  def update
+    if @business.update(business_params)
+      redirect_to business_dashboard_path(@business),
+                  notice: "Business details updated successfully."
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
+
+  def set_business
+    @business = current_user.businesses.find(params[:id])
+  end
 
   def business_params
     params.require(:business).permit(
       :name,
       :business_type,
+      :currency,
       :phone,
       :email,
       :address,

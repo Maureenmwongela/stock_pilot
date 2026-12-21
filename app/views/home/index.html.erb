@@ -170,54 +170,181 @@
   }
 
   .sp-businesses {
-    padding: 60px 8%;
-    background: #eaf2ed;
+    padding: 65px 8%;
+    background: #edf4ef;
+  }
+
+  .sp-businesses-header {
+    max-width: 1250px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
   }
 
   .sp-businesses h2 {
     color: #123e33;
-    font-size: 30px;
+    font-size: clamp(28px, 4vw, 36px);
     margin: 0 0 8px;
+    letter-spacing: -1px;
   }
 
   .sp-businesses-intro {
     color: #687b73;
-    margin-bottom: 25px;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .sp-add-business {
+    display: inline-block;
+    padding: 13px 21px;
+    background: #176b55;
+    color: white;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 800;
+    transition: background .2s ease, transform .2s ease;
+  }
+
+  .sp-add-business:hover {
+    background: #102f2b;
+    transform: translateY(-2px);
   }
 
   .sp-business-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 23px;
+    max-width: 1250px;
+    margin: 32px auto 0;
   }
 
   .sp-business-card {
+    display: flex;
+    flex-direction: column;
     background: white;
-    padding: 25px;
-    border-radius: 13px;
+    padding: 26px;
+    border-radius: 16px;
     border: 1px solid #dce9e1;
+    box-shadow: 0 5px 18px rgba(16, 47, 43, .05);
+    transition: transform .25s ease, box-shadow .25s ease;
+    min-width: 0;
+  }
+
+  .sp-business-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 13px 30px rgba(16, 47, 43, .12);
+  }
+
+  .sp-business-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 19px;
+  }
+
+  .sp-business-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #e6f3ec;
+    color: #176b55;
+    font-size: 23px;
+    font-weight: 900;
   }
 
   .sp-business-card h3 {
     color: #176b55;
-    margin-top: 0;
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 2px 0 5px;
+    overflow-wrap: anywhere;
   }
 
-  .sp-business-card p {
-    color: #687386;
+  .sp-business-type {
+    color: #84928b;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .sp-business-details {
+    border-top: 1px solid #edf1ee;
+    padding-top: 14px;
+    margin-top: 0;
+    flex-grow: 1;
+  }
+
+  .sp-business-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #596b63;
+    font-size: 14px;
     line-height: 1.6;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-business-detail strong {
+    color: #243b32;
+  }
+
+  .sp-detail-icon {
+    color: #176b55;
+    width: 18px;
+    flex-shrink: 0;
+    text-align: center;
   }
 
   .sp-dashboard-link {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 20px;
+    padding: 14px 17px;
     background: #176b55;
     color: white;
-    border-radius: 8px;
+    border-radius: 9px;
     text-decoration: none;
-    font-weight: 700;
+    font-weight: 800;
+    font-size: 14px;
+    transition: background .2s ease, transform .2s ease;
+  }
+
+  .sp-dashboard-link:hover {
+    background: #102f2b;
+    transform: translateY(-2px);
+  }
+
+  .sp-empty-businesses {
+    max-width: 700px;
+    margin: 35px auto 0;
+    padding: 45px 25px;
+    background: white;
+    border: 1px solid #dce9e1;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 5px 18px rgba(16, 47, 43, .05);
+  }
+
+  .sp-empty-businesses h3 {
+    color: #176b55;
+    margin-top: 0;
+  }
+
+  .sp-empty-businesses p {
+    color: #687b73;
+    line-height: 1.7;
   }
 
   .sp-footer {
@@ -260,6 +387,20 @@
 
     .sp-advertising {
       padding: 45px 5%;
+    }
+
+    .sp-businesses {
+      padding: 45px 5%;
+    }
+
+    .sp-business-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .sp-add-business {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
     }
   }
 </style>
@@ -364,54 +505,87 @@
 
   <% if logged_in? %>
     <section class="sp-businesses" id="my-businesses">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;">
+
+      <div class="sp-businesses-header">
         <div>
           <h2>My Businesses</h2>
           <p class="sp-businesses-intro">
-            Choose a business to manage or register another one.
+            Manage your businesses, monitor operations and keep everything organised.
           </p>
         </div>
 
-        <%= link_to "＋ Add Another Business",
+        <%= link_to "＋ Register Another Business",
             new_business_path,
-            class: "sp-dashboard-link" %>
+            class: "sp-add-business" %>
       </div>
 
       <% if @businesses.any? %>
         <div class="sp-business-grid">
+
           <% @businesses.each do |business| %>
-            <div class="sp-business-card">
-              <h3><%= business.name %></h3>
+            <article class="sp-business-card">
 
-              <p>
-                <strong>Business Type:</strong>
-                <%= business.business_type %>
-              </p>
+              <div class="sp-business-card-top">
+                <div class="sp-business-icon">▦</div>
 
-              <% if business.phone.present? %>
-                <p><strong>Phone:</strong> <%= business.phone %></p>
+                <div>
+                  <h3><%= business.name %></h3>
+                  <p class="sp-business-type">
+                    <%= business.business_type %>
+                  </p>
+                </div>
+              </div>
+
+              <div class="sp-business-details">
+
+                <% if business.phone.present? %>
+                  <p class="sp-business-detail">
+                    <span class="sp-detail-icon">☎</span>
+                    <span><strong>Phone:</strong> <%= business.phone %></span>
+                  </p>
+                <% end %>
+
+                <% if business.respond_to?(:email) && business.email.present? %>
+                  <p class="sp-business-detail">
+                    <span class="sp-detail-icon">✉</span>
+                    <span><strong>Email:</strong> <%= business.email %></span>
+                  </p>
+                <% end %>
+
+                <% if business.address.present? %>
+                  <p class="sp-business-detail">
+                    <span class="sp-detail-icon">⌖</span>
+                    <span><strong>Address:</strong> <%= business.address %></span>
+                  </p>
+                <% end %>
+
+              </div>
+
+              <%= link_to business_dashboard_path(business),
+                  class: "sp-dashboard-link",
+                  target: "_blank",
+                  rel: "noopener noreferrer" do %>
+                Open Business Dashboard <span>↗</span>
               <% end %>
 
-              <% if business.address.present? %>
-                <p><strong>Address:</strong> <%= business.address %></p>
-              <% end %>
-
-              <%= link_to "Open Business Dashboard →",
-                  business_dashboard_path(business),
-                  class: "sp-dashboard-link" %>
-            </div>
+            </article>
           <% end %>
+
         </div>
       <% else %>
-        <div style="padding:30px;background:white;border-radius:12px;text-align:center;">
+        <div class="sp-empty-businesses">
           <h3>You haven't registered a business yet.</h3>
-          <p>Register your first business to get started with StockPilot.</p>
+          <p>
+            Register your first business to start managing products,
+            inventory and sales with StockPilot.
+          </p>
 
           <%= link_to "Register Your First Business",
               new_business_path,
-              class: "sp-dashboard-link" %>
+              class: "sp-add-business" %>
         </div>
       <% end %>
+
     </section>
   <% end %>
 

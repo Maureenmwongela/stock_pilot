@@ -10,10 +10,35 @@ Rails.application.routes.draw do
   post "login", to: "sessions#create"
   delete "logout", to: "sessions#destroy"
 
-  resources :businesses, only: [:new, :create] do
-    resources :categories, only: [:index, :new, :create, :destroy]
+  resources :password_resets, only: [:new, :create, :edit, :update]
+
+  resource :email_verification, only: [:new, :create] do
+    post :resend, on: :collection
+  end
+
+  resource :login_verification, only: [:new] do
+    post :verify, on: :collection
+    post :resend, on: :collection
+  end
+
+  resource :password_recovery, only: [:new, :create] do
+    post :verify, on: :collection
+    post :resend, on: :collection
+    get :edit, on: :collection
+    patch :update, on: :collection
+  end
+
+  resources :businesses, only: [:index, :new, :create, :edit, :update] do
+    resources :categories, only: [:index, :new, :create, :edit, :update, :destroy]
+
     resources :sales, only: [:index, :new, :create, :show] do
       resources :sale_payments, only: [:create]
+    end
+
+    resources :orders, only: [:index, :new, :create, :show, :update] do
+      member do
+        post :fulfil
+      end
     end
 
     resources :products, only: [

@@ -5,6 +5,7 @@ class ProductsController < ApplicationController
   before_action :set_product, only: [
     :show, :edit, :update, :destroy, :archive, :restore
   ]
+  before_action :prevent_archived_product_changes, only: [:edit, :update]
 
   def index
     @products = @business.products.active
@@ -41,39 +42,47 @@ class ProductsController < ApplicationController
     @product = @business.products.new
     @categories = @business.categories.order(:name)
   end
+def create
+  @product = @business.products.new(create_product_params)
+  @categories = @business.categories.order(:name)
 
-  def create
-    @product = @business.products.new(create_product_params)
-    @categories = @business.categories.order(:name)
+  opening_quantity = @product.quantity
+  @product.quantity = 0
 
-    begin
-      Product.transaction do
-        if @product.save
-          StockMovement.create!(
-            product: @product,
-            user: current_user,
-            movement_type: "opening_stock",
-            quantity_change: @product.quantity,
-            quantity_before: 0,
-            quantity_after: @product.quantity,
-            notes: "Opening stock recorded when product was created."
-          )
-        else
-          raise ActiveRecord::Rollback
-        end
-      end
+  creation_succeeded = false
 
-      if @product.persisted?
-        redirect_to business_products_path(@business),
-                    notice: "Product created successfully."
+  Product.transaction do
+    if @product.save
+      service = Inventory::RecordMovement.new(
+        product: @product,
+        user: current_user,
+        movement_type: "opening_stock",
+        quantity_change: opening_quantity,
+        notes: "Opening stock recorded when product was created."
+      )
+
+      if service.call
+        creation_succeeded = true
       else
-        render :new, status: :unprocessable_content
+        service.errors.each do |message|
+          @product.errors.add(:base, message)
+        end
+
+        raise ActiveRecord::Rollback
       end
-    rescue ActiveRecord::RecordInvalid => e
-      @product.errors.add(:base, e.message) if @product.errors.empty?
-      render :new, status: :unprocessable_content
+    else
+      raise ActiveRecord::Rollback
     end
   end
+
+  if creation_succeeded
+    redirect_to business_products_path(@business),
+                notice: "Product created successfully."
+  else
+    render :new, status: :unprocessable_content
+  end
+end
+
 
   def edit
     @categories = @business.categories.order(:name)
@@ -127,6 +136,13 @@ class ProductsController < ApplicationController
   end
 
   private
+
+  def prevent_archived_product_changes
+    return unless @product.archived?
+
+    redirect_to archived_business_products_path(@business),
+                alert: "Archived products cannot be edited. Restore the product first."
+  end
 
   def set_business
     @business = current_user.businesses.find(params[:business_id])

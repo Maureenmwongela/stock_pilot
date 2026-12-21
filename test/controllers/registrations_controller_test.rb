@@ -8,22 +8,26 @@ class RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "should create user and sign them in" do
+  test "should create user and require email verification" do
     assert_difference("User.count", 1) do
-      post register_path, params: {
-        user: {
-          name: "New Test User",
-          email: "newuser@example.com",
-          password: "password123",
-          password_confirmation: "password123"
+      assert_difference("OtpChallenge.count", 1) do
+        post register_path, params: {
+          user: {
+            name: "New Test User",
+            email: "newuser@example.com",
+            password: "password123",
+            password_confirmation: "password123"
+          }
         }
-      }
+      end
     end
 
     user = User.find_by(email: "newuser@example.com")
 
-    assert_redirected_to root_path
-    assert_equal user.id, session[:user_id]
+    assert_redirected_to new_email_verification_path
+    assert_equal user.id, session[:pending_user_id]
+    assert_nil session[:user_id]
+    assert_not user.email_verified?
   end
 
   test "should reject passwords shorter than 8 characters" do

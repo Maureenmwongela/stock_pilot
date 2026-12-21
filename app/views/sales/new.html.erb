@@ -32,7 +32,7 @@
                     @products,
                     :id,
                     ->(product) {
-                        "#{product.name} - KES #{number_with_precision(product.selling_price, precision: 2)} (Stock: #{product.quantity})"
+                        "#{product.name} - #{@business.currency} #{number_with_precision(product.selling_price, precision: 2)} (Stock: #{product.quantity})"
                     }
                   ),
                   include_blank: "Select product",
@@ -61,7 +61,7 @@
     <div style="background:#f8fafc;padding:20px;border-radius:12px;margin-top:20px;">
       <h3>Discount</h3>
 
-      <label>Discount amount (KES)</label>
+      <label>Discount amount (<%= @business.currency %>)</label>
       <%= form.number_field :discount_amount,
           value: "0.00",
           min: 0,
@@ -76,7 +76,7 @@
         You can record additional payments later.
       </p>
 
-      <label>Amount paid (KES)</label>
+      <label>Amount paid (<%= @business.currency %>)</label>
       <%= form.number_field :payment_amount,
           min: 0,
           step: 0.01,

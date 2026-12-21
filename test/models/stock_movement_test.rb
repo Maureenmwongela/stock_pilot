@@ -111,6 +111,22 @@ class StockMovementTest < ActiveSupport::TestCase
     assert_not movement.valid?
     assert movement.errors[:quantity_change].any?
   end
+  test "requires linked sale item to belong to the same product" do
+    sale_item = create_sale_item
+    another_product = products(:two)
+
+    movement = build_movement(
+      product: another_product,
+      sale_item: sale_item,
+      movement_type: "sold",
+      quantity_change: -sale_item.quantity,
+      quantity_before: 10,
+      quantity_after: 10 - sale_item.quantity
+    )
+
+    assert_not movement.valid?
+    assert movement.errors[:product].any?
+  end
   private
   def create_sale_item
     creator = Sales::Create.new(

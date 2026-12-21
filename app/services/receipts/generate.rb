@@ -317,7 +317,7 @@ module Receipts
     end
 
     def money(amount)
-      "KES #{format('%.2f', amount)}"
+      "#{@business.currency} #{format('%.2f', amount)}"
     end
   end
 end

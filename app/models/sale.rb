@@ -1,7 +1,7 @@
 class Sale < ApplicationRecord
   belongs_to :business
   belongs_to :user
-
+  has_one :order, dependent: :restrict_with_error
   has_one_attached :receipt
 
   has_many :sale_items, dependent: :restrict_with_error

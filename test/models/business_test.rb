@@ -81,4 +81,40 @@ class BusinessTest < ActiveSupport::TestCase
   test "should belong to a user" do
     assert_equal users(:one), businesses(:one).user
   end
+  test "should accept supported currencies" do
+    %w[KES USD GBP EUR TZS UGX ZAR NGN].each do |currency|
+      business = Business.new(
+        name: "Currency Test Shop",
+        business_type: "Retail",
+        currency: currency,
+        user: users(:one)
+      )
+
+      assert business.valid?, "#{currency} should be supported"
+    end
+  end
+
+  test "should reject unsupported currencies" do
+    business = Business.new(
+      name: "Currency Test Shop",
+      business_type: "Retail",
+      currency: "XYZ",
+      user: users(:one)
+    )
+
+    assert_not business.valid?
+    assert business.errors[:currency].any?
+  end
+
+  test "should require a currency" do
+    business = Business.new(
+      name: "Currency Test Shop",
+      business_type: "Retail",
+      currency: "",
+      user: users(:one)
+    )
+
+    assert_not business.valid?
+    assert business.errors[:currency].any?
+  end
 end

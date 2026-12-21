@@ -1,0 +1,58 @@
+
+<div style="max-width:450px;margin:70px auto;padding:35px;background:white;border:1px solid #e5e7eb;border-radius:14px;font-family:Arial,sans-serif;">
+  <h1 style="color:#176b55;margin-bottom:8px;">Create a new password</h1>
+
+  <p style="color:#64748b;margin-bottom:25px;">
+    Choose a new password for your StockPilot account.
+  </p>
+
+  <% if @user.errors.any? %>
+    <div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+      <% @user.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user,
+                url: password_reset_path(params[:id]),
+                method: :patch do |form| %>
+
+    <div style="margin-bottom:18px;" data-controller="password-visibility">
+      <%= form.label :password, "New password" %>
+      <%= form.password_field :password,
+          required: true,
+          minlength: 8,
+          autocomplete: "new-password",
+          data: { password_visibility_target: "input" },
+          style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+
+      <button type="button"
+              data-password-visibility-target="button"
+              data-action="password-visibility#toggle"
+              style="margin-top:8px;background:none;border:0;color:#176b55;font-weight:bold;cursor:pointer;padding:0;">
+        Show
+      </button>
+    </div>
+
+    <div style="margin-bottom:24px;" data-controller="password-visibility">
+      <%= form.label :password_confirmation, "Confirm new password" %>
+      <%= form.password_field :password_confirmation,
+          required: true,
+          minlength: 8,
+          autocomplete: "new-password",
+          data: { password_visibility_target: "input" },
+          style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+
+      <button type="button"
+              data-password-visibility-target="button"
+              data-action="password-visibility#toggle"
+              style="margin-top:8px;background:none;border:0;color:#176b55;font-weight:bold;cursor:pointer;padding:0;">
+        Show
+      </button>
+    </div>
+
+    <%= form.submit "Reset Password",
+        style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer;" %>
+  <% end %>
+</div>

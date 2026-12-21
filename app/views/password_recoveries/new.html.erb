@@ -1,0 +1,92 @@
+
+<div style="min-height:100vh;background:#f4f8f6;display:flex;align-items:center;justify-content:center;padding:25px;font-family:Arial,sans-serif;">
+  <div style="width:100%;max-width:430px;background:white;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(16,47,43,0.08);">
+
+    <h2 style="text-align:center;color:#176b55;margin-bottom:10px;">
+      Reset your password
+    </h2>
+
+    <p style="text-align:center;color:#64746d;line-height:1.6;margin-bottom:28px;">
+      Receive a six-digit verification code using your registered email address or phone number.
+    </p>
+
+    <% if flash[:notice] %>
+      <div style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;margin-bottom:20px;">
+        <%= flash[:notice] %>
+      </div>
+    <% end %>
+
+    <% if flash[:alert] %>
+      <div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;margin-bottom:20px;">
+        <%= flash[:alert] %>
+      </div>
+    <% end %>
+
+    <%= form_with url: password_recovery_path, method: :post do |form| %>
+      <div style="margin-bottom:18px;">
+        <%= form.label :delivery_method, "Where should we send your code?",
+            style: "display:block;font-weight:bold;color:#102f2b;margin-bottom:9px;" %>
+
+        <%= form.select :delivery_method,
+            [["Email address", "email"], ["Phone number (SMS)", "sms"]],
+            {},
+            style: "width:100%;padding:13px;border:1px solid #d5e1db;border-radius:9px;background:white;" %>
+      </div>
+
+      <div style="margin-bottom:22px;">
+        <%= form.label :contact, "Registered email or phone number",
+            style: "display:block;font-weight:bold;color:#102f2b;margin-bottom:9px;" %>
+
+        <%= form.text_field :contact,
+            required: true,
+            autocomplete: "username",
+            placeholder: "Enter your registered contact",
+            style: "width:100%;box-sizing:border-box;padding:14px;border:1px solid #d5e1db;border-radius:9px;" %>
+      </div>
+
+      <%= form.submit "Send verification code",
+          style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer;" %>
+    <% end %>
+
+    <div style="border-top:1px solid #edf1ee;margin-top:28px;padding-top:24px;">
+      <h3 style="color:#102f2b;font-size:16px;margin-bottom:10px;">
+        Already received a code?
+      </h3>
+
+      <%= form_with url: verify_password_recovery_path, method: :post do |form| %>
+        <div style="margin-bottom:16px;">
+          <%= form.label :code, "Six-digit verification code",
+              style: "display:block;font-weight:bold;color:#102f2b;margin-bottom:9px;" %>
+
+          <%= form.text_field :code,
+              required: true,
+              maxlength: 6,
+              pattern: "[0-9]{6}",
+              inputmode: "numeric",
+              autocomplete: "one-time-code",
+              placeholder: "Enter 6-digit code",
+              style: "width:100%;box-sizing:border-box;padding:14px;border:1px solid #d5e1db;border-radius:9px;font-size:20px;letter-spacing:6px;text-align:center;" %>
+        </div>
+
+        <%= form.submit "Verify code",
+            style: "width:100%;padding:14px;background:#102f2b;color:white;border:0;border-radius:9px;font-weight:bold;cursor:pointer;" %>
+      <% end %>
+
+      <%= button_to "Resend verification code",
+          resend_password_recovery_path,
+          method: :post,
+          style: "width:100%;margin-top:12px;padding:12px;background:white;color:#176b55;border:1px solid #176b55;border-radius:9px;font-weight:bold;cursor:pointer;",
+          disabled: session[:password_recovery_delivery_method].blank? %>
+    </div>
+
+    <p style="text-align:center;color:#718078;font-size:13px;margin-top:24px;">
+      Codes expire after five minutes. Maximum five verification attempts.
+    </p>
+
+    <p style="text-align:center;color:#64746d;margin-top:18px;">
+      Remember your password?
+      <%= link_to "Log in", login_path, style: "color:#176b55;font-weight:bold;" %>
+    </p>
+
+  </div>
+</div>

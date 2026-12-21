@@ -1,0 +1,361 @@
+
+<style>
+  .businesses-page {
+    min-height: 100vh;
+    margin: -8px;
+    padding: 55px 7%;
+    background: #f3f7f5;
+    font-family: Inter, Arial, sans-serif;
+    color: #172033;
+  }
+
+  .businesses-container {
+    max-width: 1250px;
+    margin: 0 auto;
+  }
+
+  .businesses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 35px;
+  }
+
+  .businesses-heading h1 {
+    color: #145c49;
+    font-size: clamp(30px, 4vw, 38px);
+    letter-spacing: -1px;
+    margin: 0 0 10px;
+    font-weight: 900;
+  }
+
+  .businesses-heading p {
+    color: #718078;
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .businesses-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .businesses-add-button,
+  .businesses-home-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 14px 21px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    transition: .2s ease;
+  }
+
+  .businesses-add-button {
+    background: #176b55;
+    color: white;
+  }
+
+  .businesses-add-button:hover {
+    background: #104b3d;
+    transform: translateY(-2px);
+  }
+
+  .businesses-home-button {
+    background: white;
+    color: #176b55;
+    border: 1px solid #cbded3;
+  }
+
+  .businesses-home-button:hover {
+    background: #e7f3ec;
+    transform: translateY(-2px);
+  }
+
+  .businesses-section-label {
+    color: #718078;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+  }
+
+  .businesses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 23px;
+  }
+
+  .business-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: white;
+    border: 1px solid #e0eae4;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(16, 47, 43, .045);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .business-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 13px 30px rgba(16, 47, 43, .11);
+  }
+
+  .business-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .business-card-logo {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: #e7f3ec;
+    color: #176b55;
+    border-radius: 13px;
+    font-size: 23px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .business-card-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .business-card-header h2 {
+    color: #145c49;
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .business-card-type {
+    color: #87958e;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin: 0;
+  }
+
+  .business-details {
+    border-top: 1px solid #edf1ee;
+    padding-top: 17px;
+    flex-grow: 1;
+  }
+
+  .business-detail {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    color: #68776f;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .business-detail-icon {
+    width: 19px;
+    flex-shrink: 0;
+    color: #176b55;
+    text-align: center;
+    font-weight: 800;
+  }
+
+  .business-dashboard-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    background: #176b55;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    transition: .2s ease;
+  }
+
+  .business-dashboard-button:hover {
+    background: #104b3d;
+    transform: translateY(-2px);
+  }
+
+  .business-empty-state {
+    padding: 55px 25px;
+    background: white;
+    border: 1px dashed #b9cec2;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .business-empty-icon {
+    font-size: 42px;
+    color: #176b55;
+    margin-bottom: 12px;
+  }
+
+  .business-empty-state h2 {
+    color: #145c49;
+    margin: 0 0 10px;
+  }
+
+  .business-empty-state p {
+    color: #718078;
+    line-height: 1.7;
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 600px) {
+    .businesses-page {
+      padding: 35px 5%;
+    }
+
+    .businesses-header-actions {
+      width: 100%;
+    }
+
+    .businesses-header-actions a {
+      flex: 1;
+    }
+
+    .businesses-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="businesses-page">
+  <div class="businesses-container">
+
+    <div class="businesses-header">
+      <div class="businesses-heading">
+        <h1>My Businesses</h1>
+        <p>Manage your businesses and keep everything organised in one place.</p>
+      </div>
+
+      <div class="businesses-header-actions">
+        <%= link_to "Home", root_path, class: "businesses-home-button" %>
+
+        <%= link_to "＋ Register Business",
+            new_business_path,
+            class: "businesses-add-button" %>
+      </div>
+    </div>
+
+    <% if @businesses.any? %>
+
+      <div class="businesses-section-label">
+        Your registered businesses
+      </div>
+
+      <div class="businesses-grid">
+        <% @businesses.each do |business| %>
+
+          <div class="business-card">
+            <div class="business-card-header">
+
+              <div class="business-card-logo">
+                <% if business.logo.attached? %>
+                  <%= image_tag business.logo, alt: "#{business.name} logo" %>
+                <% else %>
+                  <%= business.name.first %>
+                <% end %>
+              </div>
+
+              <div>
+                <h2><%= business.name %></h2>
+                <p class="business-card-type">
+                  <%= business.business_type %>
+                </p>
+              </div>
+
+            </div>
+
+            <div class="business-details">
+
+              <% if business.phone.present? %>
+                <p class="business-detail">
+                  <span class="business-detail-icon">☎</span>
+                  <span><%= business.phone %></span>
+                </p>
+              <% end %>
+
+              <% if business.email.present? %>
+                <p class="business-detail">
+                  <span class="business-detail-icon">✉</span>
+                  <span><%= business.email %></span>
+                </p>
+              <% end %>
+
+              <% if business.address.present? %>
+                <p class="business-detail">
+                  <span class="business-detail-icon">⌖</span>
+                  <span><%= business.address %></span>
+                </p>
+              <% end %>
+
+              <p class="business-detail">
+                <span class="business-detail-icon">¤</span>
+                <span>
+                  Currency: <strong><%= business.currency %></strong>
+                </span>
+              </p>
+
+            </div>
+
+            <%= link_to "Open Dashboard →",
+                business_dashboard_path(business),
+                class: "business-dashboard-button" %>
+          </div>
+
+        <% end %>
+      </div>
+
+    <% else %>
+
+      <div class="business-empty-state">
+        <div class="business-empty-icon">▣</div>
+
+        <h2>No businesses registered yet</h2>
+
+        <p>
+          Register your first business to start managing products,
+          inventory, sales and customer orders with StockPilot.
+        </p>
+
+        <%= link_to "Register Your First Business",
+            new_business_path,
+            class: "businesses-add-button" %>
+      </div>
+
+    <% end %>
+
+  </div>
+</div>

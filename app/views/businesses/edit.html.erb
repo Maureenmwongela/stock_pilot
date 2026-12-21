@@ -1,0 +1,250 @@
+
+<style>
+  .sp-business-edit {
+    min-height: 100vh;
+    margin: -8px;
+    padding: 45px 20px;
+    background: #f3f7f5;
+    font-family: Inter, Arial, sans-serif;
+    color: #172033;
+  }
+
+  .sp-edit-card {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 38px;
+    background: white;
+    border: 1px solid #e0eae4;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(16, 47, 43, .06);
+  }
+
+  .sp-edit-heading h1 {
+    color: #145c49;
+    font-size: 30px;
+    font-weight: 900;
+    margin: 0 0 10px;
+  }
+
+  .sp-edit-heading p {
+    color: #718078;
+    line-height: 1.6;
+    margin: 0 0 30px;
+  }
+
+  .sp-edit-field {
+    margin-bottom: 21px;
+  }
+
+  .sp-edit-field label {
+    display: block;
+    color: #263b32;
+    font-size: 14px;
+    font-weight: 750;
+    margin-bottom: 8px;
+  }
+
+  .sp-edit-field input,
+  .sp-edit-field select,
+  .sp-edit-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid #d5e2da;
+    border-radius: 9px;
+    background: #fbfdfb;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .sp-edit-field input:focus,
+  .sp-edit-field select:focus,
+  .sp-edit-field textarea:focus {
+    border-color: #176b55;
+    box-shadow: 0 0 0 3px rgba(23, 107, 85, .10);
+  }
+
+  .sp-edit-field textarea {
+    resize: vertical;
+  }
+
+  .sp-edit-error {
+    background: #fff0f0;
+    color: #991b1b;
+    padding: 16px 18px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    margin-bottom: 25px;
+  }
+
+  .sp-edit-error ul {
+    margin-bottom: 0;
+  }
+
+  .sp-current-logo {
+    margin-bottom: 14px;
+    padding: 14px;
+    background: #f7faf8;
+    border: 1px solid #e0eae4;
+    border-radius: 10px;
+  }
+
+  .sp-current-logo img {
+    max-width: 150px;
+    max-height: 110px;
+    object-fit: contain;
+  }
+
+  .sp-edit-help {
+    display: block;
+    margin-top: 8px;
+    color: #87958e;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .sp-edit-submit {
+    width: 100%;
+    padding: 15px;
+    background: #176b55;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s ease;
+  }
+
+  .sp-edit-submit:hover {
+    background: #104b3d;
+    transform: translateY(-2px);
+  }
+
+  .sp-edit-cancel {
+    display: block;
+    margin-top: 23px;
+    text-align: center;
+    color: #176b55;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sp-edit-cancel:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 600px) {
+    .sp-business-edit {
+      padding: 25px 12px;
+    }
+
+    .sp-edit-card {
+      padding: 25px 19px;
+    }
+  }
+</style>
+
+<div class="sp-business-edit">
+  <div class="sp-edit-card">
+
+    <div class="sp-edit-heading">
+      <h1>Edit Business Details</h1>
+      <p>Update your business information, logo and currency settings.</p>
+    </div>
+
+    <% if @business.errors.any? %>
+      <div class="sp-edit-error">
+        <strong>Please correct the following errors:</strong>
+        <ul>
+          <% @business.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @business, local: true do |form| %>
+
+      <div class="sp-edit-field">
+        <%= form.label :name, "Business Name" %>
+        <%= form.text_field :name,
+            required: true,
+            placeholder: "Business name" %>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :business_type, "Business Type" %>
+        <%= form.select :business_type,
+            Business::BUSINESS_TYPES,
+            { prompt: "Select business type" },
+            { required: true } %>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :currency, "Business Currency" %>
+        <%= form.select :currency,
+            Business::CURRENCIES.map { |code, label| [label, code] },
+            {},
+            { required: true } %>
+        <small class="sp-edit-help">
+          This currency is used when displaying your business's financial amounts.
+        </small>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :phone, "Phone Number" %>
+        <%= form.telephone_field :phone,
+            autocomplete: "tel",
+            placeholder: "Business phone number" %>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :email, "Business Email" %>
+        <%= form.email_field :email,
+            autocomplete: "email",
+            placeholder: "business@example.com" %>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :address, "Business Address" %>
+        <%= form.text_area :address,
+            rows: 3,
+            placeholder: "Enter your business location" %>
+      </div>
+
+      <div class="sp-edit-field">
+        <%= form.label :logo, "Business Logo" %>
+
+        <% if @business.logo.attached? %>
+          <div class="sp-current-logo">
+            <p>Current logo</p>
+            <%= image_tag @business.logo,
+                alt: "#{@business.name} logo" %>
+          </div>
+        <% end %>
+
+        <%= form.file_field :logo,
+            accept: "image/png,image/jpeg,image/webp" %>
+
+        <small class="sp-edit-help">
+          Upload a new logo to replace the current one.
+          Leave blank to keep the existing logo.
+        </small>
+      </div>
+
+      <%= form.submit "Save Business Changes",
+          class: "sp-edit-submit" %>
+
+    <% end %>
+
+    <%= link_to "← Cancel and Return to Dashboard",
+        business_dashboard_path(@business),
+        class: "sp-edit-cancel" %>
+
+  </div>
+</div>

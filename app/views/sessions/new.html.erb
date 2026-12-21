@@ -15,9 +15,20 @@
       <%= form.email_field :email, required: true, autocomplete: "email", style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
     </div>
 
-    <div style="margin-bottom:24px;">
+    <div style="margin-bottom:10px;" data-controller="password-visibility">
       <%= form.label :password %>
-      <%= form.password_field :password, required: true, autocomplete: "current-password", style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+      <%= form.password_field :password, required: true, autocomplete: "current-password", data: { password_visibility_target: "input" }, style: "width:100%;padding:12px;margin-top:7px;border:1px solid #cbd5e1;border-radius:7px;box-sizing:border-box;" %>
+
+      <button type="button"
+              data-password-visibility-target="button"
+              data-action="password-visibility#toggle"
+              style="margin-top:8px;background:none;border:0;color:#176b55;font-weight:bold;cursor:pointer;padding:0;">
+        Show
+      </button>
+    </div>
+
+    <div style="text-align:right;margin-bottom:24px;">
+    <%= link_to "Forgot password?", new_password_recovery_path, style: "color:#176b55;font-weight:bold;font-size:14px;" %>
     </div>
 
     <%= form.submit "Log In", style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer;" %>

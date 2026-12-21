@@ -1,0 +1,49 @@
+
+<div style="min-height:100vh;background:#f4f8f6;display:flex;align-items:center;justify-content:center;padding:25px;font-family:Arial,sans-serif;">
+  <div style="width:100%;max-width:430px;background:white;padding:40px;border-radius:16px;box-shadow:0 8px 30px rgba(16,47,43,0.08);">
+
+    <h2 style="text-align:center;color:#176b55;margin-bottom:10px;">
+      Verify your email
+    </h2>
+
+    <p style="text-align:center;color:#64746d;line-height:1.6;margin-bottom:28px;">
+      Enter the six-digit code we sent to your registered email address.
+    </p>
+
+    <%= form_with url: email_verification_path, method: :post do |form| %>
+      <div style="margin-bottom:22px;">
+        <%= form.label :code, "Verification code",
+            style: "display:block;font-weight:bold;color:#102f2b;margin-bottom:9px;" %>
+
+        <%= form.text_field :code,
+            required: true,
+            autofocus: true,
+            maxlength: 6,
+            pattern: "[0-9]{6}",
+            inputmode: "numeric",
+            autocomplete: "one-time-code",
+            placeholder: "Enter 6-digit code",
+            style: "width:100%;box-sizing:border-box;padding:14px;border:1px solid #d5e1db;border-radius:9px;font-size:20px;letter-spacing:6px;text-align:center;" %>
+      </div>
+
+      <%= form.submit "Verify email",
+          style: "width:100%;padding:14px;background:#176b55;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer;" %>
+    <% end %>
+
+    <div style="margin-top:24px;text-align:center;">
+      <p style="color:#718078;font-size:13px;margin-bottom:12px;">
+        Didn't receive your code?
+      </p>
+
+      <%= button_to "Resend verification code",
+          resend_email_verification_path,
+          method: :post,
+          style: "width:100%;padding:13px;background:white;color:#176b55;border:1px solid #176b55;border-radius:9px;font-size:14px;font-weight:bold;cursor:pointer;" %>
+    </div>
+
+    <p style="text-align:center;color:#718078;font-size:13px;margin-top:24px;">
+      The code expires after five minutes.
+    </p>
+
+  </div>
+</div>

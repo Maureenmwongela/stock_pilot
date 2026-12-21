@@ -4,6 +4,7 @@ class Product < ApplicationRecord
 
   has_many :stock_movements, dependent: :restrict_with_error
   has_many :sale_items, dependent: :restrict_with_error
+  has_many :order_items, dependent: :restrict_with_error
 
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }

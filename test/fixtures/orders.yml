@@ -1,0 +1,27 @@
+one:
+  business: one
+  user: one
+  order_number: ORD-TEST-001
+  customer_name: Jane Customer
+  customer_phone: "0712345678"
+  customer_email: jane@example.com
+  status: pending
+  expected_at: 2026-12-15 10:00:00
+  notes: Please prepare the order carefully.
+  subtotal: 19.98
+  discount_amount: 0.00
+  total_amount: 19.98
+
+two:
+  business: two
+  user: two
+  order_number: ORD-TEST-002
+  customer_name: John Customer
+  customer_phone: "0723456789"
+  customer_email: john@example.com
+  status: confirmed
+  expected_at: 2026-12-16 12:00:00
+  notes: Second test order.
+  subtotal: 29.97
+  discount_amount: 0.00
+  total_amount: 29.97

@@ -55,6 +55,22 @@
     font-weight: 700;
   }
 
+  .sp-edit-business {
+    background: #f0fdf4;
+    color: #145640;
+    padding: 12px 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    border: 1px solid #bbf7d0;
+  }
+
+  .sp-header-links {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .sp-section-heading {
     margin: 35px 0 18px;
   }
@@ -89,6 +105,13 @@
     font-weight: 800;
     margin: 15px 0 4px;
     color: #172033;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-stat-description {
+    color: #718096;
+    font-size: 12px;
+    margin: 5px 0 0;
   }
 
   .sp-actions {
@@ -115,7 +138,9 @@
     background: #e8f5ef;
     display: grid;
     place-items: center;
-    font-size: 22px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #176b55;
     margin-bottom: 15px;
   }
 
@@ -220,6 +245,10 @@
       width: 60px;
       height: 60px;
     }
+
+    .sp-stat-number {
+      font-size: 27px;
+    }
   }
 </style>
 
@@ -229,61 +258,124 @@
     <div class="sp-brand">
       <% if @business.logo.attached? %>
         <%= image_tag @business.logo, class: "sp-logo" %>
+      <% else %>
+        <div class="sp-logo" style="display:grid;place-items:center;color:#176b55;font-size:24px;font-weight:800;">
+          SP
+        </div>
       <% end %>
 
       <div>
         <h1><%= @business.name %></h1>
-        <p><%= @business.business_type %> · Business Dashboard</p>
+        <p><%= @business.business_type %> &middot; Business Dashboard</p>
       </div>
     </div>
 
-    <%= link_to "← My Businesses", businesses_path, class: "sp-back" %>
+    <div class="sp-header-links">
+      <%= link_to "Edit Business",
+          edit_business_path(@business),
+          class: "sp-edit-business" %>
+
+      <%= link_to "Back to Businesses",
+          businesses_path,
+          class: "sp-back" %>
+    </div>
   </div>
 
+  <!-- Business Overview -->
   <div class="sp-section-heading">
     <h2>Business Overview</h2>
-    <p class="sp-muted">A quick look at your inventory performance.</p>
+    <p class="sp-muted">A quick look at your inventory and daily operations.</p>
   </div>
 
   <div class="sp-stats">
+
     <div class="sp-stat">
+      <p>Active Products</p>
       <div class="sp-stat-number"><%= @products_count %></div>
-      <p class="sp-muted">Products registered</p>
+      <p class="sp-stat-description">Products currently in your inventory</p>
     </div>
 
     <div class="sp-stat">
+      <p>Products Needing Restocking</p>
       <div class="sp-stat-number"><%= @low_stock_products_count %></div>
-      <p class="sp-muted">Products needing restocking</p>
+      <p class="sp-stat-description">Products at or below their low-stock threshold</p>
     </div>
+
+    <div class="sp-stat">
+      <p>Product Categories</p>
+      <div class="sp-stat-number"><%= @categories_count %></div>
+      <p class="sp-stat-description">Categories registered for this business</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Active Customer Orders</p>
+      <div class="sp-stat-number"><%= @active_orders_count %></div>
+      <p class="sp-stat-description">Orders awaiting fulfilment or completion</p>
+    </div>
+
   </div>
 
+  <!-- Financial Overview -->
   <div class="sp-section-heading">
-    <h2>Manage Your Business</h2>
-    <p class="sp-muted">Choose an area to manage.</p>
+    <h2>Financial Overview</h2>
+    <p class="sp-muted">
+      Sales and payment information in <%= @business.currency %>.
+    </p>
+  </div>
+
+  <div class="sp-stats">
+
+    <div class="sp-stat">
+      <p>Recorded Sales</p>
+      <div class="sp-stat-number"><%= @sales_count %></div>
+      <p class="sp-stat-description">Excluding cancelled sales</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Total Sales Value</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@sales_total, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Value of non-cancelled sales</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Payments Received</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@payments_received, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Actual customer payments recorded</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Outstanding Balances</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@outstanding_balance, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Remaining customer balances</p>
+    </div>
+
+  </div>
+
+  <!-- Management Actions -->
+  <div class="sp-section-heading">
+    <h2>Business Management</h2>
+    <p class="sp-muted">Manage the main activities of your business.</p>
   </div>
 
   <div class="sp-actions">
 
     <div class="sp-action-card">
-      <div class="sp-action-icon">🗂️</div>
+      <div class="sp-action-icon">CAT</div>
       <h3>Product Categories</h3>
       <p>Organise products into categories such as groceries, electronics and clothing.</p>
-      <%= link_to "Manage Categories →",
+      <%= link_to "Manage Categories",
           business_categories_path(@business),
           class: "sp-action-link" %>
     </div>
 
     <div class="sp-action-card">
-      <div class="sp-action-icon">📋</div>
-      <h3>Product Inventory</h3>
-      <p>Register products, manage prices and monitor stock levels.</p>
-      <%= link_to "Manage Inventory →",
-          business_products_path(@business),
-          class: "sp-action-link" %>
-    </div>
-
-    <div class="sp-action-card">
-      <div class="sp-action-icon">💳</div>
+      <div class="sp-action-icon">SAL</div>
       <h3>Sales Management</h3>
       <p>Record cash and credit sales, issue receipts and track customer payments.</p>
 
@@ -294,6 +386,22 @@
 
         <%= link_to "Sales History",
             business_sales_path(@business),
+            class: "sp-action-link sp-secondary-link" %>
+      </div>
+    </div>
+
+    <div class="sp-action-card">
+      <div class="sp-action-icon">ORD</div>
+      <h3>Order Tracking</h3>
+      <p>Record customer orders, monitor fulfilment progress and convert ready orders into sales.</p>
+
+      <div class="sp-sales-links">
+        <%= link_to "New Order",
+            new_business_order_path(@business),
+            class: "sp-action-link" %>
+
+        <%= link_to "Orders History",
+            business_orders_path(@business),
             class: "sp-action-link sp-secondary-link" %>
       </div>
     </div>

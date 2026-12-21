@@ -1,103 +1,495 @@
 
-<div style="font-family:Inter,Arial,sans-serif;max-width:1000px;margin:40px auto;padding:25px;color:#172033;">
+<style>
+  .sp-product-details {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 25px;
+    font-family: Inter, Arial, sans-serif;
+    color: #24352f;
+  }
 
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+  .sp-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 30px;
+    margin-bottom: 25px;
+    background: linear-gradient(135deg, #e3f2e9, #f4f8f3);
+    border: 1px solid #dcebe0;
+    border-radius: 22px;
+  }
+
+  .sp-details-eyebrow {
+    margin-bottom: 9px;
+    color: #438267;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .sp-details-header h1 {
+    margin: 0;
+    color: #176b55;
+    font-size: 30px;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-details-subtitle {
+    margin: 9px 0 0;
+    color: #527565;
+    font-size: 14px;
+  }
+
+  .sp-details-status {
+    display: inline-block;
+    margin-top: 13px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e4f5e9;
+    color: #28744e;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .sp-details-status.archived {
+    background: #fff3df;
+    color: #a9620b;
+  }
+
+  .sp-details-back {
+    display: inline-block;
+    padding: 12px 17px;
+    border: 1px solid #cbded0;
+    border-radius: 10px;
+    background: white;
+    color: #176b55;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .sp-details-back:hover {
+    background: #edf5ef;
+  }
+
+  .sp-details-section {
+    margin-bottom: 24px;
+    padding: 26px;
+    background: white;
+    border: 1px solid #e5ece7;
+    border-radius: 17px;
+    box-shadow: 0 4px 15px rgba(28, 65, 47, .04);
+  }
+
+  .sp-details-section h2 {
+    margin: 0 0 20px;
+    color: #176b55;
+    font-size: 19px;
+  }
+
+  .sp-details-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .sp-details-info-item {
+    min-width: 0;
+    padding: 16px;
+    background: #f8fbf8;
+    border: 1px solid #e5ece7;
+    border-radius: 11px;
+  }
+
+  .sp-details-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #718078;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .sp-details-value {
+    color: #24352f;
+    font-size: 15px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-details-description {
+    line-height: 1.7;
+    font-weight: 500;
+  }
+
+  .sp-details-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .sp-details-stat {
+    min-width: 0;
+    padding: 20px;
+    background: #f8fbf8;
+    border: 1px solid #e5ece7;
+    border-radius: 13px;
+  }
+
+  .sp-details-stat-label {
+    display: block;
+    margin-bottom: 10px;
+    color: #718078;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-details-stat-value {
+    color: #176b55;
+    font-size: 21px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .sp-details-stock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding: 17px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+
+  .sp-details-stock.healthy {
+    background: #eaf6ed;
+    border: 1px solid #d4ead9;
+    color: #28744e;
+  }
+
+  .sp-details-stock.low {
+    background: #fff0ed;
+    border: 1px solid #f3d6d0;
+    color: #b94b43;
+  }
+
+  .sp-details-stock-label {
+    font-size: 13px;
+  }
+
+  .sp-details-stock-quantity {
+    font-size: 16px;
+  }
+
+  .sp-details-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 20px;
+  }
+
+  .sp-details-button {
+    display: inline-block;
+    padding: 12px 17px;
+    border: 0;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sp-details-button:hover {
+    opacity: .88;
+  }
+
+  .sp-details-button.primary {
+    background: #176b55;
+    color: white;
+  }
+
+  .sp-details-button.secondary {
+    background: #334155;
+    color: white;
+  }
+
+  .sp-details-button.archive {
+    background: #fff3df;
+    color: #a9620b;
+    border: 1px solid #f3dfbd;
+  }
+
+  .sp-details-button.danger {
+    background: #fff0ed;
+    color: #bd5148;
+    border: 1px solid #f4d8d4;
+  }
+
+  .sp-details-button.restore {
+    background: #176b55;
+    color: white;
+  }
+
+  .sp-details-button-form {
+    margin: 0;
+  }
+
+  .sp-details-notice {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 700px) {
+    .sp-product-details {
+      margin: 20px auto;
+      padding: 14px;
+    }
+
+    .sp-details-header {
+      padding: 22px;
+    }
+
+    .sp-details-header h1 {
+      font-size: 24px;
+    }
+
+    .sp-details-info-grid,
+    .sp-details-stats {
+      grid-template-columns: 1fr;
+    }
+
+    .sp-details-section {
+      padding: 19px;
+    }
+
+    .sp-details-actions {
+      align-items: stretch;
+    }
+
+    .sp-details-actions > a,
+    .sp-details-actions > form {
+      width: 100%;
+    }
+
+    .sp-details-actions > form button {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="sp-product-details">
+
+  <!-- Product heading -->
+  <div class="sp-details-header">
     <div>
-      <h1 style="color:#176b55;"><%= @product.name %></h1>
-      <p style="color:#687386;"><%= @business.name %> — Product Details</p>
+      <div class="sp-details-eyebrow">
+        StockPilot - Inventory Management
+      </div>
+
+      <h1><%= @product.name %></h1>
+
+      <p class="sp-details-subtitle">
+        <%= @business.name %> - Product Details
+      </p>
+
       <% if @product.archived? %>
-        <p style="color:#b45309;font-weight:700;">Archived Product</p>
+        <span class="sp-details-status archived">
+          Archived Product
+        </span>
+      <% else %>
+        <span class="sp-details-status">
+          Active Product
+        </span>
       <% end %>
     </div>
 
     <%= link_to "← Back to Products",
-        business_products_path(@business),
-        style: "padding:12px 18px;background:#f1f5f9;color:#176b55;border-radius:8px;text-decoration:none;font-weight:700;" %>
+        (@product.archived? ? archived_business_products_path(@business) : business_products_path(@business)),
+        class: "sp-details-back" %>
   </div>
 
-  <div style="margin-top:25px;background:white;padding:30px;border:1px solid #e2e8f0;border-radius:13px;">
+  <!-- Product information -->
+  <div class="sp-details-section">
+    <h2>Product Information</h2>
 
-    <h2 style="color:#176b55;">Product Information</h2>
+    <div class="sp-details-info-grid">
 
-    <p><strong>Product Name:</strong> <%= @product.name %></p>
-    <p><strong>SKU / Code:</strong> <%= @product.sku %></p>
-    <p><strong>Category:</strong> <%= @product.category.name %></p>
-    <p><strong>Description:</strong> <%= @product.description.presence || "No description provided" %></p>
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">Product Name</span>
+        <div class="sp-details-value">
+          <%= @product.name %>
+        </div>
+      </div>
 
-    <hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0;">
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">SKU / Product Code</span>
+        <div class="sp-details-value">
+          <%= @product.sku %>
+        </div>
+      </div>
 
-    <h2 style="color:#176b55;">Pricing and Stock</h2>
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">Category</span>
+        <div class="sp-details-value">
+          <%= @product.category.name %>
+        </div>
+      </div>
 
-    <p><strong>Cost Price:</strong> KES <%= number_with_precision(@product.cost_price, precision: 2) %></p>
-    <p><strong>Selling Price:</strong> KES <%= number_with_precision(@product.selling_price, precision: 2) %></p>
-    <p><strong>Available Quantity:</strong> <%= @product.quantity %></p>
-    <p><strong>Stock Value:</strong> KES <%= number_with_precision(@product.cost_price * @product.quantity, precision: 2) %></p>
-    <p><strong>Low Stock Alert Level:</strong> <%= @product.low_stock_threshold %></p>
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">Description</span>
+        <div class="sp-details-value sp-details-description">
+          <%= @product.description.presence || "No description provided" %>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Pricing and stock -->
+  <div class="sp-details-section">
+    <h2>Pricing and Stock Overview</h2>
+
+    <div class="sp-details-stats">
+
+      <div class="sp-details-stat">
+        <span class="sp-details-stat-label">Cost Price</span>
+        <div class="sp-details-stat-value">
+          <%= @business.currency %> <%= number_with_precision(@product.cost_price, precision: 2) %>
+        </div>
+      </div>
+
+      <div class="sp-details-stat">
+        <span class="sp-details-stat-label">Selling Price</span>
+        <div class="sp-details-stat-value">
+          <%= @business.currency %> <%= number_with_precision(@product.selling_price, precision: 2) %>
+        </div>
+      </div>
+
+      <div class="sp-details-stat">
+        <span class="sp-details-stat-label">Stock Value</span>
+        <div class="sp-details-stat-value">
+          <%= @business.currency %> <%= number_with_precision(@product.cost_price * @product.quantity, precision: 2) %>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sp-details-info-grid" style="margin-top:16px;">
+
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">Available Quantity</span>
+        <div class="sp-details-value">
+          <%= @product.quantity %> units
+        </div>
+      </div>
+
+      <div class="sp-details-info-item">
+        <span class="sp-details-label">Low Stock Alert Level</span>
+        <div class="sp-details-value">
+          <%= @product.low_stock_threshold %> units
+        </div>
+      </div>
+
+    </div>
 
     <% if @product.quantity <= @product.low_stock_threshold %>
-      <p style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:8px;font-weight:700;">
-        Low Stock Alert: This product needs restocking.
-      </p>
+      <div class="sp-details-stock low">
+        <span class="sp-details-stock-label">
+          Low Stock Alert - This product needs restocking.
+        </span>
+
+        <span class="sp-details-stock-quantity">
+          <%= @product.quantity %> units remaining
+        </span>
+      </div>
     <% else %>
-      <p style="padding:12px;background:#dcfce7;color:#166534;border-radius:8px;font-weight:700;">
-        Stock Level: Healthy
-      </p>
+      <div class="sp-details-stock healthy">
+        <span class="sp-details-stock-label">
+          Stock Level - Healthy
+        </span>
+
+        <span class="sp-details-stock-quantity">
+          <%= @product.quantity %> units available
+        </span>
+      </div>
     <% end %>
+  </div>
 
-    <hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0;">
+  <!-- Stock management -->
+  <div class="sp-details-section">
+    <h2>Stock Management</h2>
 
-    <h2 style="color:#176b55;">Stock Management</h2>
+    <p style="color:#718078;font-size:14px;line-height:1.7;">
+      Review the movement history of this product or record new stock activity.
+    </p>
 
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+    <div class="sp-details-actions">
 
       <%= link_to "View Stock History",
           business_product_stock_movements_path(@business, @product),
-          style: "padding:12px 18px;background:#334155;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+          class: "sp-details-button secondary" %>
 
       <% unless @product.archived? %>
         <%= link_to "Record Stock Movement",
             new_business_product_stock_movement_path(@business, @product),
-            style: "padding:12px 18px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+            class: "sp-details-button primary" %>
       <% end %>
 
     </div>
+  </div>
 
-    <hr style="border:0;border-top:1px solid #e2e8f0;margin:25px 0;">
+  <!-- Product actions -->
+  <div class="sp-details-section">
+    <h2>Product Actions</h2>
 
-    <h2 style="color:#176b55;">Product Actions</h2>
-
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;">
+    <div class="sp-details-actions">
 
       <% unless @product.archived? %>
         <%= link_to "Edit Product",
             edit_business_product_path(@business, @product),
-            style: "padding:13px 22px;background:#176b55;color:white;border-radius:8px;text-decoration:none;font-weight:700;" %>
+            class: "sp-details-button primary" %>
 
         <%= button_to "Archive Product",
             archive_business_product_path(@business, @product),
             method: :patch,
-            data: { turbo_confirm: "Archive this product? Its stock history will be preserved." },
-            style: "padding:13px 22px;background:#d97706;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+            data: {
+              turbo_confirm: "Archive this product? Its stock history will be preserved."
+            },
+            class: "sp-details-button archive" %>
       <% else %>
         <%= button_to "Restore Product",
             restore_business_product_path(@business, @product),
             method: :patch,
-            style: "padding:13px 22px;background:#176b55;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+            class: "sp-details-button restore" %>
       <% end %>
 
       <% if @product.can_be_permanently_deleted? %>
         <%= button_to "Delete Product",
             business_product_path(@business, @product),
             method: :delete,
-            data: { turbo_confirm: "Permanently delete this product and its opening-stock record?" },
-            style: "padding:13px 22px;background:#dc2626;color:white;border:0;border-radius:8px;font-weight:700;cursor:pointer;" %>
+            data: {
+              turbo_confirm: "Permanently delete this product and its opening-stock record?"
+            },
+            class: "sp-details-button danger" %>
       <% else %>
-        <p style="width:100%;color:#64748b;font-size:14px;">
-          Permanent deletion is disabled because this product has genuine stock activity. Archive it to preserve its history.
-        </p>
+        <div class="sp-details-notice">
+          Permanent deletion is disabled because this product has genuine stock activity.
+          Archive it to preserve its stock history.
+        </div>
       <% end %>
 
     </div>
-
   </div>
+
 </div>

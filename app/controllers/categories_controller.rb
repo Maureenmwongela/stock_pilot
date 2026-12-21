@@ -1,7 +1,8 @@
+
 class CategoriesController < ApplicationController
   before_action :require_login
   before_action :set_business
-  before_action :set_category, only: [:destroy]
+  before_action :set_category, only: [:edit, :update, :destroy]
 
   def index
     @categories = @business.categories.order(:name)
@@ -19,6 +20,18 @@ class CategoriesController < ApplicationController
                   notice: "Category created successfully."
     else
       render :new, status: :unprocessable_content
+    end
+  end
+
+  def edit
+  end
+
+  def update
+    if @category.update(category_params)
+      redirect_to business_categories_path(@business),
+                  notice: "Category updated successfully."
+    else
+      render :edit, status: :unprocessable_content
     end
   end
 

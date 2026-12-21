@@ -1,7 +1,6 @@
 
 <div style="font-family:Inter,Arial,sans-serif;max-width:900px;margin:40px auto;padding:20px;color:#172033;">
 
-  <!-- Navigation and actions -->
   <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px;">
 
     <%= link_to "← Back to Sales",
@@ -23,7 +22,6 @@
     </div>
   </div>
 
-  <!-- Printable receipt -->
   <div class="receipt-content" style="border:1px solid #e2e8f0;border-radius:12px;padding:25px;background:white;">
 
     <div style="text-align:center;border-bottom:1px dashed #cbd5e1;padding-bottom:20px;">
@@ -52,40 +50,39 @@
             <tr style="border-top:1px solid #e2e8f0;">
               <td style="padding:12px;"><%= item.product.name %></td>
               <td style="padding:12px;"><%= item.quantity %></td>
-              <td style="padding:12px;">KES <%= number_with_precision(item.unit_price, precision: 2) %></td>
-              <td style="padding:12px;text-align:right;">KES <%= number_with_precision(item.total_price, precision: 2) %></td>
+              <td style="padding:12px;"><%= @business.currency %> <%= number_with_precision(item.unit_price, precision: 2) %></td>
+              <td style="padding:12px;text-align:right;"><%= @business.currency %> <%= number_with_precision(item.total_price, precision: 2) %></td>
             </tr>
           <% end %>
         </tbody>
       </table>
     </div>
 
-    <!-- Totals -->
     <div style="max-width:350px;margin:20px 0 20px auto;">
 
       <div style="display:flex;justify-content:space-between;padding:7px 0;">
         <span>Subtotal</span>
-        <strong>KES <%= number_with_precision(@sale.subtotal, precision: 2) %></strong>
+        <strong><%= @business.currency %> <%= number_with_precision(@sale.subtotal, precision: 2) %></strong>
       </div>
 
       <div style="display:flex;justify-content:space-between;padding:7px 0;">
         <span>Discount</span>
-        <strong>KES <%= number_with_precision(@sale.discount_amount, precision: 2) %></strong>
+        <strong><%= @business.currency %> <%= number_with_precision(@sale.discount_amount, precision: 2) %></strong>
       </div>
 
       <div style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #cbd5e1;font-size:18px;">
         <strong>Total</strong>
-        <strong>KES <%= number_with_precision(@sale.total_amount, precision: 2) %></strong>
+        <strong><%= @business.currency %> <%= number_with_precision(@sale.total_amount, precision: 2) %></strong>
       </div>
 
       <div style="display:flex;justify-content:space-between;padding:7px 0;">
         <span>Amount Paid</span>
-        <strong>KES <%= number_with_precision(@sale.amount_paid, precision: 2) %></strong>
+        <strong><%= @business.currency %> <%= number_with_precision(@sale.amount_paid, precision: 2) %></strong>
       </div>
 
       <div style="display:flex;justify-content:space-between;padding:7px 0;">
         <span>Balance Due</span>
-        <strong>KES <%= number_with_precision(@sale.balance_due, precision: 2) %></strong>
+        <strong><%= @business.currency %> <%= number_with_precision(@sale.balance_due, precision: 2) %></strong>
       </div>
 
       <div style="display:flex;justify-content:space-between;padding:10px 0;">
@@ -94,7 +91,6 @@
       </div>
     </div>
 
-    <!-- Payment history -->
     <h3 style="margin-top:30px;">Payments</h3>
 
     <% if @payments.any? %>
@@ -115,7 +111,7 @@
                 <td style="padding:10px;"><%= payment.paid_at.strftime("%d %b %Y, %I:%M %p") %></td>
                 <td style="padding:10px;"><%= payment.payment_method.humanize %></td>
                 <td style="padding:10px;"><%= payment.reference.presence || "-" %></td>
-                <td style="padding:10px;text-align:right;">KES <%= number_with_precision(payment.amount, precision: 2) %></td>
+                <td style="padding:10px;text-align:right;"><%= @business.currency %> <%= number_with_precision(payment.amount, precision: 2) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -131,7 +127,6 @@
 
   </div>
 
-  <!-- Additional payment form (not printed) -->
   <% if @sale.balance_due.positive? %>
     <div class="no-print" style="margin-top:25px;padding:20px;background:#f8fafc;border-radius:12px;">
 
@@ -141,7 +136,7 @@
                     url: business_sale_sale_payments_path(@business, @sale),
                     local: true do |form| %>
 
-        <label>Amount (KES)</label>
+        <label>Amount (<%= @business.currency %>)</label>
 
         <%= form.number_field :amount,
             min: 0.01,

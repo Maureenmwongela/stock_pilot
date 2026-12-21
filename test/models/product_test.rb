@@ -106,5 +106,51 @@ class ProductTest < ActiveSupport::TestCase
 
     assert duplicate.valid?
   end
+  test "new product is active by default" do
+    assert_not @product.archived?
+    assert_nil @product.archived_at
+  end
 
+  test "archive sets archived_at" do
+    @product.archive!
+
+    assert @product.archived?
+    assert_not_nil @product.archived_at
+  end
+
+  test "restore clears archived_at" do
+    @product.archive!
+    @product.restore!
+
+    assert_not @product.archived?
+    assert_nil @product.archived_at
+  end
+
+  test "active scope excludes archived products" do
+    @product.archive!
+
+    assert_not_includes Product.active, @product
+  end
+
+  test "archived scope includes archived products" do
+    @product.archive!
+
+    assert_includes Product.archived, @product
+  end
+
+  test "opening stock alone does not prevent permanent deletion" do
+    assert @product.can_be_permanently_deleted?
+  end
+
+  test "genuine stock activity prevents permanent deletion" do
+    @product.stock_movements.create!(
+      movement_type: "received",
+      quantity_change: 5,
+      quantity_before: 1,
+      quantity_after: 6
+    )
+
+    assert @product.genuine_stock_activity?
+    assert_not @product.can_be_permanently_deleted?
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -51,6 +51,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "currency", default: "KES", null: false
     t.index ["user_id"], name: "index_businesses_on_user_id"
   end
 
@@ -61,6 +62,66 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.datetime "updated_at", null: false
     t.index "business_id, lower((name)::text)", name: "index_categories_on_business_and_lower_name", unique: true
     t.index ["business_id"], name: "index_categories_on_business_id"
+  end
+
+  create_table "order_items", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "product_id", null: false
+    t.string "product_name", null: false
+    t.integer "quantity", null: false
+    t.decimal "unit_price", precision: 12, scale: 2, null: false
+    t.decimal "total_price", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id", "product_id"], name: "index_order_items_on_order_id_and_product_id", unique: true
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.index ["product_id"], name: "index_order_items_on_product_id"
+    t.check_constraint "quantity > 0", name: "order_items_positive_quantity"
+    t.check_constraint "total_price = (quantity::numeric * unit_price)", name: "order_items_total_consistency"
+    t.check_constraint "unit_price >= 0::numeric AND total_price >= 0::numeric", name: "order_items_nonnegative_prices"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "business_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "sale_id"
+    t.string "order_number", null: false
+    t.string "customer_name", null: false
+    t.string "customer_phone"
+    t.string "customer_email"
+    t.string "status", default: "pending", null: false
+    t.datetime "expected_at"
+    t.text "notes"
+    t.decimal "subtotal", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "discount_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_id", "created_at"], name: "index_orders_on_business_id_and_created_at"
+    t.index ["business_id", "status"], name: "index_orders_on_business_id_and_status"
+    t.index ["business_id"], name: "index_orders_on_business_id"
+    t.index ["order_number"], name: "index_orders_on_order_number", unique: true
+    t.index ["sale_id"], name: "index_orders_on_sale_id", unique: true, where: "(sale_id IS NOT NULL)"
+    t.index ["user_id"], name: "index_orders_on_user_id"
+    t.check_constraint "discount_amount <= subtotal", name: "orders_discount_within_subtotal"
+    t.check_constraint "sale_id IS NULL OR status::text = 'completed'::text", name: "orders_sale_requires_completed_status"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'confirmed'::character varying::text, 'in_progress'::character varying::text, 'ready'::character varying::text, 'completed'::character varying::text, 'cancelled'::character varying::text])", name: "orders_valid_status"
+    t.check_constraint "subtotal >= 0::numeric AND discount_amount >= 0::numeric AND total_amount >= 0::numeric", name: "orders_amounts_nonnegative"
+    t.check_constraint "total_amount = (subtotal - discount_amount)", name: "orders_total_consistency"
+  end
+
+  create_table "otp_challenges", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "purpose", null: false
+    t.string "delivery_method", null: false
+    t.string "code_digest", null: false
+    t.datetime "expires_at", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "consumed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "purpose"], name: "index_otp_challenges_on_user_id_and_purpose"
+    t.index ["user_id"], name: "index_otp_challenges_on_user_id"
   end
 
   create_table "products", force: :cascade do |t|
@@ -114,7 +175,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.index ["sale_id"], name: "index_sale_payments_on_sale_id"
     t.index ["user_id"], name: "index_sale_payments_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "sale_payments_amount_positive"
-    t.check_constraint "payment_method::text = ANY (ARRAY['cash'::character varying, 'mpesa'::character varying, 'card'::character varying, 'bank_transfer'::character varying, 'other'::character varying]::text[])", name: "sale_payments_valid_method"
+    t.check_constraint "payment_method::text = ANY (ARRAY['cash'::character varying::text, 'mpesa'::character varying::text, 'card'::character varying::text, 'bank_transfer'::character varying::text, 'other'::character varying::text])", name: "sale_payments_valid_method"
   end
 
   create_table "sales", force: :cascade do |t|
@@ -132,7 +193,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.index ["receipt_number"], name: "index_sales_on_receipt_number", unique: true
     t.index ["user_id"], name: "index_sales_on_user_id"
     t.check_constraint "discount_amount <= subtotal", name: "sales_discount_within_subtotal"
-    t.check_constraint "status::text = ANY (ARRAY['completed'::character varying, 'partially_paid'::character varying, 'unpaid'::character varying, 'cancelled'::character varying]::text[])", name: "sales_valid_status"
+    t.check_constraint "status::text = ANY (ARRAY['completed'::character varying::text, 'partially_paid'::character varying::text, 'unpaid'::character varying::text, 'cancelled'::character varying::text])", name: "sales_valid_status"
     t.check_constraint "subtotal >= 0::numeric AND discount_amount >= 0::numeric AND total_amount >= 0::numeric", name: "sales_amounts_nonnegative"
   end
 
@@ -152,10 +213,25 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.index ["product_id"], name: "index_stock_movements_unique_opening_stock", unique: true, where: "((movement_type)::text = 'opening_stock'::text)"
     t.index ["sale_item_id"], name: "index_stock_movements_on_sale_item_id", unique: true
     t.index ["user_id"], name: "index_stock_movements_on_user_id"
-    t.check_constraint "movement_type::text = 'opening_stock'::text AND quantity_before = 0 AND quantity_change >= 0 OR movement_type::text = 'received'::text AND quantity_change > 0 OR (movement_type::text = ANY (ARRAY['sold'::character varying, 'damaged'::character varying]::text[])) AND quantity_change < 0 OR movement_type::text = 'adjustment'::text AND quantity_change <> 0", name: "stock_movements_valid_direction"
-    t.check_constraint "movement_type::text = ANY (ARRAY['opening_stock'::character varying, 'received'::character varying, 'sold'::character varying, 'damaged'::character varying, 'adjustment'::character varying]::text[])", name: "stock_movements_valid_type"
+    t.check_constraint "movement_type::text = 'opening_stock'::text AND quantity_before = 0 AND quantity_change >= 0 OR movement_type::text = 'received'::text AND quantity_change > 0 OR (movement_type::text = ANY (ARRAY['sold'::character varying::text, 'damaged'::character varying::text])) AND quantity_change < 0 OR movement_type::text = 'adjustment'::text AND quantity_change <> 0", name: "stock_movements_valid_direction"
+    t.check_constraint "movement_type::text = ANY (ARRAY['opening_stock'::character varying::text, 'received'::character varying::text, 'sold'::character varying::text, 'damaged'::character varying::text, 'adjustment'::character varying::text])", name: "stock_movements_valid_type"
     t.check_constraint "quantity_after = (quantity_before + quantity_change)", name: "stock_movements_balance_consistency"
     t.check_constraint "quantity_before >= 0 AND quantity_after >= 0", name: "stock_movements_nonnegative_balances"
+  end
+
+  create_table "trusted_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token_digest", null: false
+    t.string "name", null: false
+    t.datetime "last_used_at"
+    t.datetime "expires_at", null: false
+    t.datetime "revoked_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["token_digest"], name: "index_trusted_devices_on_token_digest", unique: true
+    t.index ["user_id", "revoked_at"], name: "index_trusted_devices_on_user_id_and_revoked_at"
+    t.index ["user_id"], name: "index_trusted_devices_on_user_id"
+    t.check_constraint "length(token_digest::text) = 64", name: "trusted_devices_token_digest_length"
   end
 
   create_table "users", force: :cascade do |t|
@@ -164,6 +240,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "phone_number"
+    t.datetime "email_verified_at"
+    t.datetime "phone_verified_at"
+    t.datetime "password_reset_sent_at"
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
   end
 
@@ -171,6 +251,12 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "businesses", "users"
   add_foreign_key "categories", "businesses"
+  add_foreign_key "order_items", "orders", on_delete: :restrict
+  add_foreign_key "order_items", "products", on_delete: :restrict
+  add_foreign_key "orders", "businesses", on_delete: :restrict
+  add_foreign_key "orders", "sales", on_delete: :restrict
+  add_foreign_key "orders", "users", on_delete: :restrict
+  add_foreign_key "otp_challenges", "users"
   add_foreign_key "products", "businesses"
   add_foreign_key "products", "categories"
   add_foreign_key "sale_items", "products"
@@ -182,4 +268,5 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_10_124932) do
   add_foreign_key "stock_movements", "products"
   add_foreign_key "stock_movements", "sale_items", on_delete: :restrict
   add_foreign_key "stock_movements", "users", on_delete: :nullify
+  add_foreign_key "trusted_devices", "users"
 end
