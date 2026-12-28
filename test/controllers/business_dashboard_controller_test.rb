@@ -8,7 +8,7 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    assert_select ".sp-stat-number", count: 8
+    assert_select ".sp-stat-number", count: 17
     assert_select "p", text: "Active Products"
     assert_select "p", text: "Products Needing Restocking"
     assert_select "p", text: "Product Categories"
@@ -17,6 +17,15 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Total Sales Value"
     assert_select "p", text: "Payments Received"
     assert_select "p", text: "Outstanding Balances"
+    assert_select "p", text: "Recorded Purchases"
+    assert_select "p", text: "Total Purchases Value"
+    assert_select "p", text: "Supplier Payments Made"
+    assert_select "p", text: "Outstanding Supplier Balance"
+    assert_select "p", text: "Pending Deliveries"
+    assert_select "p", text: "Total Expenses"
+    assert_select "p", text: "Expenses This Month"
+    assert_select "p", text: "Expense Records"
+    assert_select "p", text: "Rent"
   end
 
   test "should not access another user's dashboard" do
@@ -45,10 +54,11 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
     get business_dashboard_path(business)
 
     assert_response :success
-    assert_select ".sp-stat-number", count: 8
+    assert_select ".sp-stat-number", count: 17
   end
 
   test "should calculate sales, payments and outstanding balances correctly" do
+
     user = users(:one)
     business = businesses(:one)
 
@@ -109,7 +119,7 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".sp-section-heading", text: /Financial Overview/
-    assert_select ".sp-stat-number", text: "USD 0.00", count: 3
+    assert_select ".sp-stat-number", text: "USD 0.00", count: 4
   end
   test "should count only orders awaiting fulfilment" do
     user = users(:one)
@@ -149,5 +159,124 @@ class BusinessDashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_not_nil active_orders_card
     assert_includes active_orders_card.text, "5"
+  end
+  test "should calculate expense totals and category breakdown correctly" do
+    user = users(:one)
+    business = businesses(:one)
+
+    business.expenses.create!(
+      user: user,
+      title: "Electricity bill",
+      category: "utilities",
+      amount: 3000,
+      expense_date: Date.current
+    )
+
+    business.expenses.create!(
+      user: user,
+      title: "Transport costs",
+      category: "transport",
+      amount: 2000,
+      expense_date: Date.current
+    )
+
+    sign_in(user)
+    get business_dashboard_path(business)
+
+    assert_response :success
+
+    assert_select ".sp-stat" do |cards|
+      total_card = cards.find { |card| card.text.include?("Total Expenses") }
+      monthly_card = cards.find { |card| card.text.include?("Expenses This Month") }
+      count_card = cards.find { |card| card.text.include?("Expense Records") }
+
+      assert_includes total_card.text, "KES 20,000.00"
+      assert_includes monthly_card.text, "KES 20,000.00"
+      assert_includes count_card.text, "3"
+    end
+
+    assert_select ".sp-stat" do |cards|
+      utilities_card = cards.find { |card| card.text.include?("Utilities") }
+      transport_card = cards.find { |card| card.text.include?("Transport") }
+
+      assert_includes utilities_card.text, "KES 3,000.00"
+      assert_includes transport_card.text, "KES 2,000.00"
+    end
+  end
+  test "should calculate purchasing totals, supplier payments and pending deliveries correctly" do
+    user = users(:one)
+    business = businesses(:one)
+    supplier = suppliers(:one)
+
+    ordered_purchase = Purchase.create!(
+      business: business,
+      supplier: supplier,
+      user: user,
+      purchase_number: "DASH-PUR-001",
+      status: "ordered",
+      payment_status: "partially_paid",
+      subtotal: 1200,
+      discount_amount: 0,
+      total_amount: 1200
+    )
+
+    Purchase.create!(
+      business: business,
+      supplier: supplier,
+      user: user,
+      purchase_number: "DASH-PUR-002",
+      status: "partially_received",
+      payment_status: "unpaid",
+      subtotal: 800,
+      discount_amount: 0,
+      total_amount: 800
+    )
+
+    Purchase.create!(
+      business: business,
+      supplier: supplier,
+      user: user,
+      purchase_number: "DASH-PUR-003",
+      status: "cancelled",
+      payment_status: "unpaid",
+      subtotal: 500,
+      discount_amount: 0,
+      total_amount: 500
+    )
+
+    SupplierPayment.create!(
+      purchase: ordered_purchase,
+      user: user,
+      amount: 300,
+      payment_method: "cash",
+      paid_at: Time.current
+    )
+
+    SupplierPayment.create!(
+      purchase: purchases(:one),
+      user: user,
+      amount: 200,
+      payment_method: "mpesa",
+      paid_at: Time.current
+    )
+
+    sign_in(user)
+    get business_dashboard_path(business)
+
+    assert_response :success
+
+    assert_select ".sp-stat" do |cards|
+      purchases_card = cards.find { |card| card.text.include?("Recorded Purchases") }
+      total_card = cards.find { |card| card.text.include?("Total Purchases Value") }
+      payments_card = cards.find { |card| card.text.include?("Supplier Payments Made") }
+      balance_card = cards.find { |card| card.text.include?("Outstanding Supplier Balance") }
+      deliveries_card = cards.find { |card| card.text.include?("Pending Deliveries") }
+
+      assert_includes purchases_card.text, "3"
+      assert_includes total_card.text, "KES 2,900.00"
+      assert_includes payments_card.text, "KES 500.00"
+      assert_includes balance_card.text, "KES 2,400.00"
+      assert_includes deliveries_card.text, "2"
+    end
   end
 end

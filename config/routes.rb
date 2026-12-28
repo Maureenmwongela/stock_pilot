@@ -30,7 +30,25 @@ Rails.application.routes.draw do
 
   resources :businesses, only: [:index, :new, :create, :edit, :update] do
     resources :categories, only: [:index, :new, :create, :edit, :update, :destroy]
+    resources :suppliers, only: [:index, :new, :create, :edit, :update] do
+      member do
+        patch :archive
+        patch :restore
+      end
+    end
 
+    resources :purchases, only: [:index, :new, :create, :show] do
+      resources :supplier_payments, only: [:create]
+      resources :purchase_receipts, only: [:create]
+    end
+    resources :purchasing_reports, only: [:index]
+    resources :supplier_performance_reports, only: [:index]
+    resources :expenses, only: [:index, :new, :create, :edit, :update] do
+      member do
+        patch :archive
+        patch :restore
+      end
+    end
     resources :sales, only: [:index, :new, :create, :show] do
       resources :sale_payments, only: [:create]
     end

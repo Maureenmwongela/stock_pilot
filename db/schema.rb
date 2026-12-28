@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -62,6 +62,26 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
     t.datetime "updated_at", null: false
     t.index "business_id, lower((name)::text)", name: "index_categories_on_business_and_lower_name", unique: true
     t.index ["business_id"], name: "index_categories_on_business_id"
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.bigint "business_id", null: false
+    t.bigint "user_id", null: false
+    t.string "title", null: false
+    t.string "category", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.date "expense_date", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.datetime "archived_at"
+    t.index ["archived_at"], name: "index_expenses_on_archived_at"
+    t.index ["business_id", "category"], name: "index_expenses_on_business_id_and_category"
+    t.index ["business_id", "expense_date"], name: "index_expenses_on_business_id_and_expense_date"
+    t.index ["business_id"], name: "index_expenses_on_business_id"
+    t.index ["user_id"], name: "index_expenses_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "expenses_amount_positive"
+    t.check_constraint "category::text = ANY (ARRAY['rent'::character varying, 'salaries'::character varying, 'utilities'::character varying, 'transport'::character varying, 'marketing'::character varying, 'maintenance'::character varying, 'supplies'::character varying, 'taxes'::character varying, 'insurance'::character varying, 'other'::character varying]::text[])", name: "expenses_category_valid"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -146,6 +166,80 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
     t.check_constraint "selling_price >= 0::numeric", name: "products_selling_price_nonnegative"
   end
 
+  create_table "purchase_items", force: :cascade do |t|
+    t.bigint "purchase_id", null: false
+    t.bigint "product_id", null: false
+    t.string "product_name", null: false
+    t.string "sku"
+    t.integer "quantity", null: false
+    t.decimal "unit_cost", precision: 12, scale: 2, null: false
+    t.decimal "total_cost", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_purchase_items_on_product_id"
+    t.index ["purchase_id", "product_id"], name: "index_purchase_items_on_purchase_and_product", unique: true
+    t.index ["purchase_id"], name: "index_purchase_items_on_purchase_id"
+    t.check_constraint "quantity > 0", name: "purchase_items_quantity_positive"
+    t.check_constraint "total_cost = (quantity::numeric * unit_cost)", name: "purchase_items_total_consistency"
+    t.check_constraint "unit_cost >= 0::numeric AND total_cost >= 0::numeric", name: "purchase_items_costs_nonnegative"
+  end
+
+  create_table "purchase_receipt_items", force: :cascade do |t|
+    t.bigint "purchase_receipt_id", null: false
+    t.bigint "purchase_item_id", null: false
+    t.integer "quantity_received", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_item_id"], name: "index_purchase_receipt_items_on_purchase_item_id"
+    t.index ["purchase_receipt_id", "purchase_item_id"], name: "index_receipt_items_on_receipt_and_purchase_item", unique: true
+    t.index ["purchase_receipt_id"], name: "index_purchase_receipt_items_on_purchase_receipt_id"
+    t.check_constraint "quantity_received > 0", name: "purchase_receipt_items_quantity_positive"
+  end
+
+  create_table "purchase_receipts", force: :cascade do |t|
+    t.bigint "purchase_id", null: false
+    t.bigint "user_id", null: false
+    t.string "receipt_number", null: false
+    t.datetime "received_at", null: false
+    t.string "delivery_reference"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_id", "received_at"], name: "index_purchase_receipts_on_purchase_id_and_received_at"
+    t.index ["purchase_id"], name: "index_purchase_receipts_on_purchase_id"
+    t.index ["receipt_number"], name: "index_purchase_receipts_on_receipt_number", unique: true
+    t.index ["user_id"], name: "index_purchase_receipts_on_user_id"
+  end
+
+  create_table "purchases", force: :cascade do |t|
+    t.bigint "business_id", null: false
+    t.bigint "supplier_id", null: false
+    t.bigint "user_id", null: false
+    t.string "purchase_number", null: false
+    t.string "status", default: "draft", null: false
+    t.string "payment_status", default: "unpaid", null: false
+    t.datetime "expected_at"
+    t.datetime "received_at"
+    t.decimal "subtotal", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "discount_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_id", "created_at"], name: "index_purchases_on_business_id_and_created_at"
+    t.index ["business_id", "payment_status"], name: "index_purchases_on_business_id_and_payment_status"
+    t.index ["business_id", "status"], name: "index_purchases_on_business_id_and_status"
+    t.index ["business_id"], name: "index_purchases_on_business_id"
+    t.index ["purchase_number"], name: "index_purchases_on_purchase_number", unique: true
+    t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
+    t.index ["user_id"], name: "index_purchases_on_user_id"
+    t.check_constraint "discount_amount <= subtotal", name: "purchases_discount_within_subtotal"
+    t.check_constraint "payment_status::text = ANY (ARRAY['unpaid'::character varying, 'partially_paid'::character varying, 'paid'::character varying]::text[])", name: "purchases_valid_payment_status"
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'ordered'::character varying, 'partially_received'::character varying, 'received'::character varying, 'cancelled'::character varying]::text[])", name: "purchases_valid_status"
+    t.check_constraint "subtotal >= 0::numeric AND discount_amount >= 0::numeric AND total_amount >= 0::numeric", name: "purchases_amounts_nonnegative"
+    t.check_constraint "total_amount = (subtotal - discount_amount)", name: "purchases_total_consistency"
+  end
+
   create_table "sale_items", force: :cascade do |t|
     t.bigint "sale_id", null: false
     t.bigint "product_id", null: false
@@ -219,6 +313,38 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
     t.check_constraint "quantity_before >= 0 AND quantity_after >= 0", name: "stock_movements_nonnegative_balances"
   end
 
+  create_table "supplier_payments", force: :cascade do |t|
+    t.bigint "purchase_id", null: false
+    t.bigint "user_id", null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "payment_method", null: false
+    t.string "reference"
+    t.datetime "paid_at", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_id", "paid_at"], name: "index_supplier_payments_on_purchase_id_and_paid_at"
+    t.index ["purchase_id"], name: "index_supplier_payments_on_purchase_id"
+    t.index ["user_id"], name: "index_supplier_payments_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "supplier_payments_amount_positive"
+    t.check_constraint "payment_method::text = ANY (ARRAY['cash'::character varying, 'mpesa'::character varying, 'card'::character varying, 'bank_transfer'::character varying, 'other'::character varying]::text[])", name: "supplier_payments_method_valid"
+  end
+
+  create_table "suppliers", force: :cascade do |t|
+    t.bigint "business_id", null: false
+    t.string "name", null: false
+    t.string "contact_person"
+    t.string "phone"
+    t.string "email"
+    t.text "address"
+    t.text "notes"
+    t.datetime "archived_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "business_id, lower((name)::text)", name: "index_suppliers_on_business_and_lower_name", unique: true
+    t.index ["business_id"], name: "index_suppliers_on_business_id"
+  end
+
   create_table "trusted_devices", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "token_digest", null: false
@@ -251,6 +377,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "businesses", "users"
   add_foreign_key "categories", "businesses"
+  add_foreign_key "expenses", "businesses"
+  add_foreign_key "expenses", "users"
   add_foreign_key "order_items", "orders", on_delete: :restrict
   add_foreign_key "order_items", "products", on_delete: :restrict
   add_foreign_key "orders", "businesses", on_delete: :restrict
@@ -259,6 +387,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
   add_foreign_key "otp_challenges", "users"
   add_foreign_key "products", "businesses"
   add_foreign_key "products", "categories"
+  add_foreign_key "purchase_items", "products", on_delete: :restrict
+  add_foreign_key "purchase_items", "purchases", on_delete: :restrict
+  add_foreign_key "purchase_receipt_items", "purchase_items", on_delete: :restrict
+  add_foreign_key "purchase_receipt_items", "purchase_receipts", on_delete: :restrict
+  add_foreign_key "purchase_receipts", "purchases", on_delete: :restrict
+  add_foreign_key "purchase_receipts", "users", on_delete: :restrict
+  add_foreign_key "purchases", "businesses", on_delete: :restrict
+  add_foreign_key "purchases", "suppliers", on_delete: :restrict
+  add_foreign_key "purchases", "users", on_delete: :restrict
   add_foreign_key "sale_items", "products"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sale_payments", "sales"
@@ -268,5 +405,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060145) do
   add_foreign_key "stock_movements", "products"
   add_foreign_key "stock_movements", "sale_items", on_delete: :restrict
   add_foreign_key "stock_movements", "users", on_delete: :nullify
+  add_foreign_key "supplier_payments", "purchases", on_delete: :restrict
+  add_foreign_key "supplier_payments", "users", on_delete: :restrict
+  add_foreign_key "suppliers", "businesses", on_delete: :restrict
   add_foreign_key "trusted_devices", "users"
 end

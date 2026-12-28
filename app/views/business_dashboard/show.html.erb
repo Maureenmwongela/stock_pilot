@@ -357,6 +357,104 @@
 
   </div>
 
+  <!-- Purchasing Overview -->
+  <div class="sp-section-heading">
+    <h2>Purchasing Overview</h2>
+    <p class="sp-muted">
+      Supplier purchases and payment information in <%= @business.currency %>.
+    </p>
+  </div>
+
+  <div class="sp-stats">
+
+    <div class="sp-stat">
+      <p>Recorded Purchases</p>
+      <div class="sp-stat-number"><%= @purchases_count %></div>
+      <p class="sp-stat-description">Excluding cancelled purchases</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Total Purchases Value</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@purchases_total, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Value of non-cancelled purchases</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Supplier Payments Made</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@supplier_payments_made, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Actual payments recorded</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Outstanding Supplier Balance</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@supplier_outstanding_balance, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Remaining supplier balances</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Pending Deliveries</p>
+      <div class="sp-stat-number"><%= @pending_deliveries_count %></div>
+      <p class="sp-stat-description">Ordered or partially received</p>
+    </div>
+
+  </div>
+  <!-- Expenses Overview -->
+  <div class="sp-section-heading">
+    <h2>Expenses Overview</h2>
+    <p class="sp-muted">
+      Business spending information in <%= @business.currency %>.
+    </p>
+  </div>
+
+  <div class="sp-stats">
+
+    <div class="sp-stat">
+      <p>Total Expenses</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@expenses_total, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">All recorded business expenses</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Expenses This Month</p>
+      <div class="sp-stat-number">
+        <%= number_to_currency(@monthly_expenses, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <p class="sp-stat-description">Expenses recorded this month</p>
+    </div>
+
+    <div class="sp-stat">
+      <p>Expense Records</p>
+      <div class="sp-stat-number"><%= @expenses_count %></div>
+      <p class="sp-stat-description">Total expense transactions recorded</p>
+    </div>
+
+  </div>
+
+  <% if @expense_breakdown.any? %>
+    <div class="sp-section-heading">
+      <h2>Expense Breakdown</h2>
+      <p class="sp-muted">Spending grouped by category.</p>
+    </div>
+
+    <div class="sp-stats">
+      <% @expense_breakdown.each do |category, amount| %>
+        <div class="sp-stat">
+          <p><%= category.humanize %></p>
+          <div class="sp-stat-number">
+            <%= number_to_currency(amount, unit: "#{@business.currency} ", precision: 2) %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
   <!-- Management Actions -->
   <div class="sp-section-heading">
     <h2>Business Management</h2>
@@ -378,12 +476,10 @@
       <div class="sp-action-icon">SAL</div>
       <h3>Sales Management</h3>
       <p>Record cash and credit sales, issue receipts and track customer payments.</p>
-
       <div class="sp-sales-links">
         <%= link_to "New Sale",
             new_business_sale_path(@business),
             class: "sp-action-link" %>
-
         <%= link_to "Sales History",
             business_sales_path(@business),
             class: "sp-action-link sp-secondary-link" %>
@@ -394,20 +490,54 @@
       <div class="sp-action-icon">ORD</div>
       <h3>Order Tracking</h3>
       <p>Record customer orders, monitor fulfilment progress and convert ready orders into sales.</p>
-
       <div class="sp-sales-links">
         <%= link_to "New Order",
             new_business_order_path(@business),
             class: "sp-action-link" %>
-
         <%= link_to "Orders History",
             business_orders_path(@business),
             class: "sp-action-link sp-secondary-link" %>
       </div>
     </div>
 
+    <div class="sp-action-card">
+      <div class="sp-action-icon">PUR</div>
+      <h3>Purchases & Suppliers</h3>
+      <p>Manage suppliers, create purchase orders, receive stock deliveries and track supplier payments.</p>
+      <div class="sp-sales-links">
+        <%= link_to "New Purchase",
+            new_business_purchase_path(@business),
+            class: "sp-action-link" %>
+        <%= link_to "Purchases History",
+            business_purchases_path(@business),
+            class: "sp-action-link sp-secondary-link" %>
+              <%= link_to "Purchasing Reports",
+              business_purchasing_reports_path(@business),
+              class: "sp-action-link sp-secondary-link" %>
+
+          <%= link_to "Supplier Performance",
+              business_supplier_performance_reports_path(@business),
+              class: "sp-action-link sp-secondary-link" %>
+      </div>
+    </div>
+
+    <div class="sp-action-card">
+      <div class="sp-action-icon">EXP</div>
+      <h3>Expense Management</h3>
+      <p>Record operating costs, organise expenses by category and monitor business spending.</p>
+      <div class="sp-sales-links">
+        <%= link_to "Record Expense",
+            new_business_expense_path(@business),
+            class: "sp-action-link" %>
+        <%= link_to "Expenses History",
+            business_expenses_path(@business),
+            class: "sp-action-link sp-secondary-link" %>
+      </div>
+    </div>
+
   </div>
 
+  <!-- Welcome Guide -->
   <div class="sp-guide">
     <h2>Welcome to StockPilot</h2>
     <p>
@@ -418,7 +548,7 @@
   </div>
 
   <div class="sp-footer">
-    <p>© <%= Date.current.year %> StockPilot. All rights reserved.</p>
+    <p>&copy; <%= Date.current.year %> StockPilot. All rights reserved.</p>
     <strong>Smart Inventory. Better Business.</strong>
   </div>
 

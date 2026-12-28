@@ -1,0 +1,18 @@
+
+one:
+  business: one
+  name: ABC Suppliers
+  contact_person: John
+  phone: "0712345678"
+  email: abc@example.com
+  address: Nairobi
+  notes: Main supplier
+
+two:
+  business: two
+  name: XYZ Suppliers
+  contact_person: Mary
+  phone: "0723456789"
+  email: xyz@example.com
+  address: Kiserian
+  notes: Hardware supplier

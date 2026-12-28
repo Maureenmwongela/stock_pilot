@@ -1,0 +1,346 @@
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Supplier Performance Reports</h1>
+      <p class="sp-muted">
+        Monitor supplier purchasing, delivery fulfilment and payment performance
+        for <%= @business.name %>.
+      </p>
+    </div>
+
+    <%= link_to "Back to Dashboard",
+                business_dashboard_path(@business),
+                class: "sp-btn sp-btn-secondary" %>
+  </div>
+
+  <% currency = @business.currency.presence || "KES" %>
+
+  <style>
+    .supplier-report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+      margin: 24px 0;
+    }
+
+    .supplier-report-card {
+      background: #fff;
+      border: 1px solid #e5eee9;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(16, 47, 43, 0.05);
+    }
+
+    .supplier-report-card h3 {
+      color: #647b72;
+      font-size: 13px;
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .supplier-report-card .value {
+      color: #102f2b;
+      font-size: 25px;
+      font-weight: 750;
+      margin: 0;
+    }
+
+    .supplier-report-section {
+      background: #fff;
+      border: 1px solid #e5eee9;
+      border-radius: 16px;
+      padding: 22px;
+      margin: 22px 0;
+      box-shadow: 0 4px 14px rgba(16, 47, 43, 0.04);
+    }
+
+    .supplier-report-section h2 {
+      color: #102f2b;
+      font-size: 19px;
+      margin: 0 0 18px;
+    }
+
+    .supplier-report-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .supplier-report-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 850px;
+    }
+
+    .supplier-report-table th {
+      background: #f0f7f3;
+      color: #176b55;
+      text-align: left;
+      font-size: 12px;
+      padding: 13px;
+      white-space: nowrap;
+    }
+
+    .supplier-report-table td {
+      padding: 14px 13px;
+      border-bottom: 1px solid #edf2ef;
+      color: #30463e;
+      font-size: 13px;
+    }
+
+    .supplier-report-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .supplier-progress {
+      height: 9px;
+      width: 110px;
+      background: #e8efeb;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .supplier-progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #124d3d, #18745a);
+      border-radius: 20px;
+    }
+
+    .supplier-report-muted {
+      color: #82938b;
+      font-size: 12px;
+    }
+
+    .supplier-report-positive {
+      color: #176b55;
+      font-weight: 700;
+    }
+
+    .supplier-report-warning {
+      color: #b7791f;
+      font-weight: 700;
+    }
+
+    .supplier-report-empty {
+      text-align: center;
+      color: #82938b;
+      padding: 28px;
+    }
+
+    @media print {
+      .sp-btn {
+        display: none !important;
+      }
+
+      .supplier-report-card,
+      .supplier-report-section {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+
+  <div class="supplier-report-grid">
+
+    <div class="supplier-report-card">
+      <h3>Total Suppliers</h3>
+      <p class="value"><%= @total_suppliers %></p>
+      <span class="supplier-report-muted">
+        <%= @active_suppliers %> active ·
+        <%= @archived_suppliers %> archived
+      </span>
+    </div>
+
+    <div class="supplier-report-card">
+      <h3>Committed Purchases</h3>
+      <p class="value"><%= @committed_purchase_count %></p>
+      <span class="supplier-report-muted">Excludes drafts and cancellations</span>
+    </div>
+
+    <div class="supplier-report-card">
+      <h3>Total Purchase Value</h3>
+      <p class="value">
+        <%= number_to_currency(@committed_purchase_value, unit: "#{currency} ") %>
+      </p>
+      <span class="supplier-report-muted">Committed purchase orders</span>
+    </div>
+
+    <div class="supplier-report-card">
+      <h3>Supplier Payments</h3>
+      <p class="value">
+        <%= number_to_currency(@total_supplier_payments, unit: "#{currency} ") %>
+      </p>
+      <span class="supplier-report-muted">Payments against committed purchases</span>
+    </div>
+
+    <div class="supplier-report-card">
+      <h3>Outstanding Balances</h3>
+      <p class="value">
+        <%= number_to_currency(@total_outstanding_balance, unit: "#{currency} ") %>
+      </p>
+      <span class="supplier-report-muted">
+        <%= @suppliers_with_outstanding_balances %> suppliers with outstanding balances
+      </span>
+    </div>
+
+  </div>
+
+  <div class="supplier-report-section">
+    <h2>Supplier Performance Overview</h2>
+
+    <div class="supplier-report-table-wrapper">
+      <table class="supplier-report-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Supplier</th>
+            <th>Purchases</th>
+            <th>Purchase Value</th>
+            <th>Ordered Qty</th>
+            <th>Received Qty</th>
+            <th>Fulfilment</th>
+            <th>Amount Paid</th>
+            <th>Outstanding</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if @supplier_performance.any? %>
+            <% @supplier_performance.each_with_index do |performance, index| %>
+              <tr>
+                <td><strong>#<%= index + 1 %></strong></td>
+
+                <td>
+                  <strong><%= performance[:supplier].name %></strong>
+                  <% if performance[:supplier].archived? %>
+                    <div class="supplier-report-muted">Archived</div>
+                  <% end %>
+                </td>
+
+                <td><%= performance[:purchase_count] %></td>
+
+                <td>
+                  <strong>
+                    <%= number_to_currency(performance[:purchase_value], unit: "#{currency} ") %>
+                  </strong>
+                </td>
+
+                <td><%= performance[:ordered_quantity] %></td>
+
+                <td><%= performance[:received_quantity] %></td>
+
+                <td>
+                  <span class="<%= performance[:fulfilment_rate] >= 100 ? 'supplier-report-positive' : 'supplier-report-warning' %>">
+                    <%= number_to_percentage(performance[:fulfilment_rate], precision: 2) %>
+                  </span>
+
+                  <div class="supplier-progress">
+                    <span style="width: <%= [[performance[:fulfilment_rate], 0].max, 100].min %>%"></span>
+                  </div>
+                </td>
+
+                <td>
+                  <%= number_to_currency(performance[:paid_amount], unit: "#{currency} ") %>
+                </td>
+
+                <td class="<%= performance[:outstanding_balance].positive? ? 'supplier-report-warning' : 'supplier-report-positive' %>">
+                  <%= number_to_currency(performance[:outstanding_balance], unit: "#{currency} ") %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="9" class="supplier-report-empty">
+                No supplier performance data is available yet.
+                Create and confirm purchases to begin tracking performance.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="supplier-report-section">
+    <h2>Top 5 Suppliers by Purchase Value</h2>
+
+    <% if @top_suppliers.any? %>
+      <div class="supplier-report-table-wrapper">
+        <table class="supplier-report-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Supplier</th>
+              <th>Purchase Count</th>
+              <th>Total Purchase Value</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @top_suppliers.each_with_index do |performance, index| %>
+              <tr>
+                <td>#<%= index + 1 %></td>
+                <td><strong><%= performance[:supplier].name %></strong></td>
+                <td><%= performance[:purchase_count] %></td>
+                <td>
+                  <strong>
+                    <%= number_to_currency(performance[:purchase_value], unit: "#{currency} ") %>
+                  </strong>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="supplier-report-empty">No committed purchases available for ranking.</p>
+    <% end %>
+  </div>
+
+  <div class="supplier-report-section">
+    <h2>Top 5 Suppliers by Fulfilment Rate</h2>
+
+    <% if @top_fulfilled_suppliers.any? %>
+      <div class="supplier-report-table-wrapper">
+        <table class="supplier-report-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Supplier</th>
+              <th>Ordered Quantity</th>
+              <th>Received Quantity</th>
+              <th>Fulfilment Rate</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @top_fulfilled_suppliers.each_with_index do |performance, index| %>
+              <tr>
+                <td>#<%= index + 1 %></td>
+                <td><strong><%= performance[:supplier].name %></strong></td>
+                <td><%= performance[:ordered_quantity] %></td>
+                <td><%= performance[:received_quantity] %></td>
+                <td class="supplier-report-positive">
+                  <%= number_to_percentage(performance[:fulfilment_rate], precision: 2) %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="supplier-report-empty">No supplier fulfilment data is available yet.</p>
+    <% end %>
+  </div>
+
+  <div class="supplier-report-section">
+    <p class="supplier-report-muted">
+      Fulfilment rate is calculated from the total quantities received divided
+      by the total quantities ordered. It measures quantity fulfilment, not
+      delivery timeliness.
+    </p>
+  </div>
+
+</div>

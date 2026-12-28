@@ -8,7 +8,9 @@ class Business < ApplicationRecord
   has_many :orders, dependent: :restrict_with_error
   has_many :categories, dependent: :destroy
   has_many :products, dependent: :restrict_with_error
-
+  has_many :suppliers, dependent: :restrict_with_error
+  has_many :purchases, dependent: :restrict_with_error
+  has_many :expenses, dependent: :restrict_with_error
   BUSINESS_TYPES = [
     "Retail",
     "Supermarket",

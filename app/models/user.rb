@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :businesses, dependent: :restrict_with_error
   has_many :sales, dependent: :restrict_with_error
   has_many :orders, dependent: :restrict_with_error
+  has_many :expenses, dependent: :restrict_with_error
   has_many :trusted_devices, dependent: :delete_all
   has_secure_password
 

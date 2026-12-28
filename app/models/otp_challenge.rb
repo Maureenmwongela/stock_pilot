@@ -6,6 +6,7 @@ class OtpChallenge < ApplicationRecord
     password_reset
     login_verification
     email_verification
+    phone_verification
   ].freeze
 
   DELIVERY_METHODS = %w[email sms].freeze
@@ -79,6 +80,7 @@ class OtpChallenge < ApplicationRecord
       increment!(:attempts)
 
       valid = BCrypt::Password.new(code_digest).is_password?(code.to_s)
+
       update!(consumed_at: Time.current) if valid
 
       valid

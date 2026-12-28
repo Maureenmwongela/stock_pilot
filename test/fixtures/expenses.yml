@@ -1,0 +1,17 @@
+one:
+  business: one
+  user: one
+  title: Shop rent
+  category: rent
+  amount: 15000.00
+  expense_date: 2026-12-23
+  description: Monthly shop rent
+
+two:
+  business: two
+  user: two
+  title: Staff salaries
+  category: salaries
+  amount: 25000.00
+  expense_date: 2026-12-23
+  description: Monthly staff salaries

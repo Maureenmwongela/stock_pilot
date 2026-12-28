@@ -1,0 +1,293 @@
+<style>
+  .sp-suppliers {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 20px;
+    color: #102f2b;
+  }
+
+  .sp-suppliers .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .sp-suppliers h1 {
+    margin: 0 0 7px;
+    color: #176b55;
+    font-size: 30px;
+  }
+
+  .sp-suppliers .subtitle {
+    margin: 0;
+    color: #64748b;
+  }
+
+  .sp-suppliers .add-button {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #124d3d, #18745a);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .sp-suppliers .add-button:hover {
+    background: #102f2b;
+  }
+
+  .sp-suppliers .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+  }
+
+  .sp-suppliers .summary-card {
+    padding: 20px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.04);
+  }
+
+  .sp-suppliers .summary-card span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .sp-suppliers .summary-card strong {
+    color: #176b55;
+    font-size: 26px;
+  }
+
+  .sp-suppliers .table-card {
+    overflow: hidden;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+  }
+
+  .sp-suppliers .table-heading {
+    padding: 20px 22px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .sp-suppliers .table-heading h2 {
+    margin: 0;
+    color: #102f2b;
+    font-size: 18px;
+  }
+
+  .sp-suppliers table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .sp-suppliers th {
+    padding: 14px 18px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sp-suppliers td {
+    padding: 16px 18px;
+    border-top: 1px solid #edf2f7;
+    color: #334155;
+    font-size: 14px;
+  }
+
+  .sp-suppliers tbody tr:hover {
+    background: #f8fcfa;
+  }
+
+  .sp-suppliers .supplier-name {
+    color: #176b55;
+    font-weight: 700;
+  }
+
+  .sp-suppliers .status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .sp-suppliers .active {
+    color: #166534;
+    background: #dcfce7;
+  }
+
+  .sp-suppliers .archived {
+    color: #475569;
+    background: #e2e8f0;
+  }
+
+  .sp-suppliers .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .sp-suppliers .edit-link {
+    color: #176b55;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .sp-suppliers .action-button {
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sp-suppliers .action-button:hover {
+    background: #e2e8f0;
+  }
+
+  .sp-suppliers .empty-state {
+    padding: 55px 20px;
+    text-align: center;
+  }
+
+  .sp-suppliers .empty-state h3 {
+    margin: 0 0 8px;
+    color: #176b55;
+  }
+
+  .sp-suppliers .empty-state p {
+    color: #64748b;
+  }
+
+  @media (max-width: 760px) {
+    .sp-suppliers {
+      padding: 0 12px;
+    }
+
+    .sp-suppliers .table-card {
+      overflow-x: auto;
+    }
+
+    .sp-suppliers table {
+      min-width: 850px;
+    }
+  }
+</style>
+
+<div class="sp-suppliers">
+  <div class="header">
+    <div>
+      <h1>Supplier Management</h1>
+      <p class="subtitle">
+        Manage supplier contacts and maintain your purchasing relationships.
+      </p>
+    </div>
+
+    <%= link_to "＋ Add Supplier",
+        new_business_supplier_path(@business),
+        class: "add-button" %>
+  </div>
+
+  <div class="summary">
+    <div class="summary-card">
+      <span>Total Suppliers</span>
+      <strong><%= @suppliers.count %></strong>
+    </div>
+
+    <div class="summary-card">
+      <span>Active Suppliers</span>
+      <strong><%= @suppliers.count { |supplier| !supplier.archived? } %></strong>
+    </div>
+
+    <div class="summary-card">
+      <span>Archived Suppliers</span>
+      <strong><%= @suppliers.count(&:archived?) %></strong>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-heading">
+      <h2>Supplier Directory</h2>
+    </div>
+
+    <% if @suppliers.any? %>
+      <table>
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th>Contact Person</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @suppliers.each do |supplier| %>
+            <tr>
+              <td class="supplier-name"><%= supplier.name %></td>
+              <td><%= supplier.contact_person.presence || "Not provided" %></td>
+              <td><%= supplier.phone.presence || "Not provided" %></td>
+              <td><%= supplier.email.presence || "Not provided" %></td>
+              <td>
+                <% if supplier.archived? %>
+                  <span class="status archived">Archived</span>
+                <% else %>
+                  <span class="status active">Active</span>
+                <% end %>
+              </td>
+              <td>
+                <div class="actions">
+                  <%= link_to "Edit",
+                      edit_business_supplier_path(@business, supplier),
+                      class: "edit-link" %>
+
+                  <% if supplier.archived? %>
+                    <%= button_to "Restore",
+                        restore_business_supplier_path(@business, supplier),
+                        method: :patch,
+                        class: "action-button" %>
+                  <% else %>
+                    <%= button_to "Archive",
+                        archive_business_supplier_path(@business, supplier),
+                        method: :patch,
+                        class: "action-button" %>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="empty-state">
+        <h3>No suppliers yet</h3>
+        <p>Add your first supplier to start managing your purchasing relationships.</p>
+
+        <%= link_to "Add Your First Supplier",
+            new_business_supplier_path(@business),
+            class: "add-button" %>
+      </div>
+    <% end %>
+  </div>
+</div>

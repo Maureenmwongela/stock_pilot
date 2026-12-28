@@ -36,18 +36,22 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-    # Save development emails locally instead of sending real emails.
-    config.action_mailer.delivery_method = :file
-    config.action_mailer.file_settings = {
-      location: Rails.root.join("tmp/mail")
-    }
+  config.action_mailer.delivery_method = :smtp
 
+  config.action_mailer.smtp_settings = {
+    address: Rails.application.credentials.dig(:smtp, :address),
+    port: Rails.application.credentials.dig(:smtp, :port),
+    domain: Rails.application.credentials.dig(:smtp, :domain),
+    user_name: Rails.application.credentials.dig(:smtp, :user_name),
+    password: Rails.application.credentials.dig(:smtp, :password),
+    authentication: Rails.application.credentials.dig(:smtp, :authentication),
+    enable_starttls_auto: Rails.application.credentials.dig(:smtp, :enable_starttls_auto)
+  }
     config.action_mailer.default_url_options = {
       host: "localhost",
       port: 3000,
       protocol: "http"
     }
-
     config.action_mailer.raise_delivery_errors = true
     config.action_mailer.perform_caching = false
   # Print deprecation notices to the Rails logger.

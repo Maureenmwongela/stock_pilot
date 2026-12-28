@@ -13,13 +13,13 @@ module Authentication
       validate_request!
 
       challenge, code = OtpChallenge.issue!(
-  user: @user,
-  purpose: @purpose,
-  delivery_method: @delivery_method,
-  cooldown: COOLDOWN
-)
+        user: @user,
+        purpose: @purpose,
+        delivery_method: @delivery_method,
+        cooldown: COOLDOWN
+      )
 
-return failure("Please wait before requesting another code.") unless challenge
+      return failure("Please wait before requesting another code.") unless challenge
 
       begin
         deliver_code(code)
@@ -30,10 +30,7 @@ return failure("Please wait before requesting another code.") unless challenge
 
       success(challenge)
     rescue StandardError => e
-      Rails.logger.error(
-  "OTP delivery failed (#{e.class})"
-)
-
+      Rails.logger.error("OTP delivery failed (#{e.class})")
       failure("Unable to send a verification code. Please try again.")
     end
 
@@ -54,19 +51,19 @@ return failure("Please wait before requesting another code.") unless challenge
         raise ArgumentError, "Email address has not been verified"
       end
 
-      if @delivery_method == "sms" && !@user.phone_verified?
-        raise ArgumentError, "Phone number has not been verified"
+      if @delivery_method == "sms"
+        raise ArgumentError, "Phone number is missing" if @user.phone_number.blank?
+
+        if @purpose != "phone_verification" && !@user.phone_verified?
+          raise ArgumentError, "Phone number has not been verified"
+        end
       end
     end
 
     def deliver_code(code)
       case @delivery_method
       when "email"
-        OtpMailer.verification_code(
-          @user,
-          code,
-          @purpose
-        ).deliver_now
+        OtpMailer.verification_code(@user, code, @purpose).deliver_now
       when "sms"
         raise StandardError, "SMS delivery is not configured yet"
       end

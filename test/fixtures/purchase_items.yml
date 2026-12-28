@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  purchase: one
+  product: one
+  product_name: MyString
+  sku: MyString
+  quantity: 1
+  unit_cost: 9.99
+  total_cost: 9.99
+
+two:
+  purchase: two
+  product: two
+  product_name: MyString
+  sku: MyString
+  quantity: 1
+  unit_cost: 9.99
+  total_cost: 9.99

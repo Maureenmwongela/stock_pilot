@@ -15,7 +15,7 @@ class OtpMailerTest < ActionMailer::TestCase
     )
 
     assert_equal [@user.email], mail.to
-    assert_equal ["from@example.com"], mail.from
+    assert_equal ["scribepas@gmail.com"], mail.from
     assert_equal "Your StockPilot verification code", mail.subject
   end
 

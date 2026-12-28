@@ -1,0 +1,264 @@
+<style>
+  .sp-danger-button {
+    background: #fff0f0;
+    color: #c0392b;
+    border: 1px solid #f3caca;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sp-danger-button:hover {
+    background: #c0392b;
+    color: #fff;
+    border-color: #c0392b;
+  }
+
+  .sp-archive-button {
+    background: #fff8e8;
+    color: #946200;
+    border: 1px solid #f0dfb5;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .sp-archive-button:hover {
+    background: #946200;
+    color: #fff;
+  }
+
+  .sp-status-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .sp-status-tab {
+    display: inline-block;
+    padding: 9px 17px;
+    border-radius: 9px;
+    background: #f1f5f3;
+    color: #176b55;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  .sp-status-tab.active {
+    background: #176b55;
+    color: #fff;
+  }
+
+  .sp-action-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+</style>
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Business Expenses</h1>
+      <p class="sp-muted">
+        Track and manage operating costs for <%= @business.name %>.
+      </p>
+    </div>
+
+    <% if @status_filter == "active" %>
+      <%= link_to "Record Expense",
+                  new_business_expense_path(@business),
+                  class: "sp-button" %>
+    <% end %>
+  </div>
+
+  <div class="sp-stats-grid">
+    <div class="sp-stat-card">
+      <span>Total Expenses</span>
+      <strong>
+        <%= number_to_currency(
+              @total_expenses,
+              unit: "#{@business.currency} "
+            ) %>
+      </strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>This Month</span>
+      <strong>
+        <%= number_to_currency(
+              @monthly_expenses,
+              unit: "#{@business.currency} "
+            ) %>
+      </strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Active Expense Records</span>
+      <strong><%= @expenses_count %></strong>
+    </div>
+  </div>
+
+  <div class="sp-form-section">
+
+    <div class="sp-header">
+      <h2>Expense History</h2>
+    </div>
+
+    <div class="sp-status-tabs">
+      <%= link_to "Active Expenses",
+          business_expenses_path(@business, category: @category_filter),
+          class: "sp-status-tab #{@status_filter == 'active' ? 'active' : ''}" %>
+
+      <%= link_to "Archived Expenses",
+          business_expenses_path(@business, status: "archived", category: @category_filter),
+          class: "sp-status-tab #{@status_filter == 'archived' ? 'active' : ''}" %>
+    </div>
+
+    <div style="margin-bottom: 22px;">
+      <%= form_with url: business_expenses_path(@business),
+                    method: :get,
+                    local: true do |form| %>
+
+        <%= form.hidden_field :status, value: @status_filter %>
+
+        <div class="sp-field">
+          <%= form.label :category, "Filter by category" %>
+
+          <%= form.select :category,
+                options_for_select(
+                  [["All Categories", "all"]] +
+                  Expense::CATEGORIES.map do |category|
+                    [category.humanize, category]
+                  end,
+                  @category_filter
+                ),
+                {},
+                onchange: "this.form.submit()" %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @expenses.any? %>
+
+      <div class="sp-table-wrapper">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Expense</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @expenses.each do |expense| %>
+              <tr>
+                <td>
+                  <strong><%= expense.title %></strong>
+                </td>
+
+                <td><%= expense.category.humanize %></td>
+
+                <td>
+                  <%= l(expense.expense_date, format: :short) %>
+                </td>
+
+                <td>
+                  <strong>
+                    <%= number_to_currency(
+                          expense.amount,
+                          unit: "#{@business.currency} "
+                        ) %>
+                  </strong>
+                </td>
+
+                <td>
+                <%= truncate(expense.description.presence || "—", length: 45) %>
+                </td>
+
+                <td>
+                  <div class="sp-action-group">
+
+                    <% if @status_filter == "active" %>
+
+                      <%= link_to "Edit",
+                          edit_business_expense_path(@business, expense),
+                          class: "sp-back" %>
+
+                      <%= button_to "Archive",
+                          archive_business_expense_path(@business, expense),
+                          method: :patch,
+                          form: {
+                            style: "display: inline-block;",
+                            data: {
+                              turbo_confirm: "Archive this expense? It will be hidden from active expense reports but can be restored later."
+                            }
+                          },
+                          class: "sp-archive-button" %>
+
+                    <% else %>
+
+                      <%= button_to "Restore",
+                          restore_business_expense_path(@business, expense),
+                          method: :patch,
+                          form: {
+                            style: "display: inline-block;",
+                            data: {
+                              turbo_confirm: "Restore this expense to active records?"
+                            }
+                          },
+                          class: "sp-button" %>
+
+                    <% end %>
+
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+    <% else %>
+
+      <div style="padding: 35px; text-align: center;">
+        <h3 style="color: #176b55;">
+          <%= @status_filter == "archived" ? "No archived expenses" : "No expenses found" %>
+        </h3>
+
+        <p class="sp-muted">
+          <% if @status_filter == "archived" %>
+            Archived expenses will appear here when you archive them.
+          <% elsif @category_filter == "all" %>
+            Start recording your business expenses to track your spending.
+          <% else %>
+            There are no expenses in this category.
+          <% end %>
+        </p>
+
+        <% if @status_filter == "active" %>
+          <%= link_to "Record Your First Expense",
+              new_business_expense_path(@business),
+              class: "sp-button" %>
+        <% end %>
+      </div>
+
+    <% end %>
+
+  </div>
+
+</div>

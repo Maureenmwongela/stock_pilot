@@ -1,0 +1,26 @@
+
+one:
+  business: one
+  supplier: one
+  user: one
+  purchase_number: PUR-TEST-001
+  status: draft
+  payment_status: unpaid
+  expected_at: 2026-12-25 10:00:00
+  subtotal: 1000.00
+  discount_amount: 100.00
+  total_amount: 900.00
+  notes: Test purchase for Alice Retail Shop
+
+two:
+  business: two
+  supplier: two
+  user: two
+  purchase_number: PUR-TEST-002
+  status: ordered
+  payment_status: partially_paid
+  expected_at: 2026-12-26 10:00:00
+  subtotal: 2000.00
+  discount_amount: 0.00
+  total_amount: 2000.00
+  notes: Test purchase for Bob Hardware Store

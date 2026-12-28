@@ -1,0 +1,106 @@
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Purchases</h1>
+      <p class="sp-muted">Manage supplier purchases for <%= @business.name %>.</p>
+    </div>
+
+    <%= link_to "New Purchase",
+                new_business_purchase_path(@business),
+                class: "sp-button" %>
+  </div>
+
+  <div class="sp-stats-grid">
+    <div class="sp-stat-card">
+      <span>Total Purchases</span>
+      <strong><%= @purchases_count %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Draft</span>
+      <strong><%= @draft_count %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Ordered</span>
+      <strong><%= @ordered_count %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Partially Received</span>
+      <strong><%= @partially_received_count %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Received</span>
+      <strong><%= @received_count %></strong>
+    </div>
+  </div>
+
+  <div class="sp-form-section">
+    <div class="sp-header">
+      <h2>Purchase Records</h2>
+
+      <%= form_with url: business_purchases_path(@business),
+                    method: :get,
+                    local: true do |f| %>
+        <div class="sp-field">
+          <%= f.label :status, "Filter by delivery status" %>
+          <%= f.select :status,
+                       options_for_select(
+                         [["All Purchases", "all"]] +
+                         Purchase::DELIVERY_STATUSES.map do |status|
+                           [status.humanize, status]
+                         end,
+                         @status_filter
+                       ),
+                       {},
+                       onchange: "this.form.submit()" %>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @purchases.any? %>
+      <div class="sp-table-wrapper">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Purchase Number</th>
+              <th>Supplier</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Balance Due</th>
+              <th>Delivery Status</th>
+              <th>Payment Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @purchases.each do |purchase| %>
+              <tr>
+                <td><strong><%= purchase.purchase_number %></strong></td>
+                <td><%= purchase.supplier.name %></td>
+                <td><%= number_to_currency(purchase.total_amount, unit: "#{@business.currency} ") %></td>
+                <td><%= number_to_currency(purchase.balance_due, unit: "#{@business.currency} ") %></td>
+                <td><%= purchase.status.humanize %></td><td><%= l(purchase.created_at, format: :short) %></td>
+
+                <td><%= purchase.payment_status.humanize %></td>
+                <td>
+                  <%= link_to "View",
+                              business_purchase_path(@business, purchase),
+                              class: "sp-back" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="sp-muted">No purchases found. Create your first purchase to get started.</p>
+    <% end %>
+  </div>
+
+</div>

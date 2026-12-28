@@ -1,0 +1,145 @@
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>New Purchase</h1>
+      <p class="sp-muted">Create a purchase from a supplier for <%= @business.name %>.</p>
+    </div>
+
+    <%= link_to "Back to Purchases",
+                business_purchases_path(@business),
+                class: "sp-back" %>
+  </div>
+
+  <%= form_with model: [@business, @purchase], local: true do |f| %>
+
+    <% if @purchase.errors.any? %>
+      <div class="sp-alert sp-alert-error">
+        <h3>Please correct the following:</h3>
+        <ul>
+          <% @purchase.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="sp-form-section">
+      <h2>Supplier Details</h2>
+
+      <div class="sp-form-grid">
+        <div class="sp-field">
+          <%= f.label :supplier_id, "Supplier" %>
+          <%= f.collection_select :supplier_id,
+                                  @suppliers,
+                                  :id,
+                                  :name,
+                                  { prompt: "Select supplier" },
+                                  { required: true } %>
+        </div>
+
+        <div class="sp-field">
+          <%= f.label :expected_at, "Expected Delivery Date" %>
+          <%= f.datetime_local_field :expected_at %>
+        </div>
+      </div>
+    </div>
+
+    <div class="sp-form-section">
+      <h2>Purchase Items</h2>
+
+      <% if @products.any? %>
+        <div id="purchase-items">
+        <% submitted_items = @submitted_items || [] %>
+          <% 5.times do |index| %>
+            <% item = submitted_items[index].is_a?(ActionController::Parameters) ? submitted_items[index].to_unsafe_h : (submitted_items[index].is_a?(Hash) ? submitted_items[index] : {}) %>
+
+            <div class="sp-order-item">
+              <div class="sp-field">
+                <label>Product</label>
+
+                <select name="purchase[items][][product_id]">
+                  <option value="">Select product</option>
+
+                  <% @products.each do |product| %>
+                    <option value="<%= product.id %>"
+                      <%= "selected" if (item[:product_id] || item["product_id"]).to_s == product.id.to_s %>>
+                      <%= product.name %> -
+                      <%= number_to_currency(product.cost_price, unit: "#{@business.currency} ") %>
+                    </option>
+                  <% end %>
+                </select>
+              </div>
+
+              <div class="sp-field">
+                <label>Quantity</label>
+                <input type="number"
+                       name="purchase[items][][quantity]"
+                       min="1"
+                       step="1"
+                       placeholder="Quantity"
+                       value="<%= item[:quantity] || item["quantity"] %>">
+              </div>
+
+              <div class="sp-field">
+                <label>Unit Cost (<%= @business.currency %>)</label>
+                <input type="number"
+                       name="purchase[items][][unit_cost]"
+                       min="0"
+                       step="0.01"
+                       placeholder="Unit cost"
+                       value="<%= item[:unit_cost] || item["unit_cost"] || "" %>">
+              </div>
+            </div>
+          <% end %>
+        </div>
+
+        <p class="sp-muted">
+          Leave unused rows blank. Each product should appear only once.
+          Stock increases only when the delivery is recorded.
+        </p>
+      <% else %>
+        <p class="sp-muted">
+          No active products are available.
+          <%= link_to "Add a product",
+                      new_business_product_path(@business) %>
+          before creating a purchase.
+        </p>
+      <% end %>
+    </div>
+
+    <div class="sp-form-section">
+      <h2>Pricing and Notes</h2>
+
+      <div class="sp-form-grid">
+        <div class="sp-field">
+          <%= f.label :discount_amount, "Discount (#{@business.currency})" %>
+          <%= f.number_field :discount_amount,
+                             min: 0,
+                             step: "0.01",
+                             value: @purchase.discount_amount || 0 %>
+        </div>
+      </div>
+
+      <div class="sp-field">
+        <%= f.label :notes, "Purchase Notes" %>
+        <%= f.text_area :notes,
+                        rows: 4,
+                        placeholder: "Additional supplier or delivery instructions..." %>
+      </div>
+    </div>
+
+    <div class="sp-form-actions">
+      <%= f.submit "Create Purchase",
+                   class: "sp-button",
+                   disabled: @products.empty? || @suppliers.empty? %>
+
+      <%= link_to "Cancel",
+                  business_purchases_path(@business),
+                  class: "sp-back" %>
+    </div>
+
+  <% end %>
+
+</div>

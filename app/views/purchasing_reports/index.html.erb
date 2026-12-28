@@ -1,0 +1,484 @@
+
+<div class="sp-dashboard purchasing-reports">
+
+  <style>
+    .purchasing-reports {
+      font-family: Inter, Arial, sans-serif;
+      color: #172033;
+      background: #f4f7f6;
+      padding: 24px;
+      border-radius: 16px;
+    }
+
+    .purchasing-reports * {
+      box-sizing: border-box;
+    }
+
+    .pr-header {
+      background: linear-gradient(120deg, #124d3d, #18745a);
+      color: white;
+      padding: 28px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .pr-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pr-logo {
+      width: 55px;
+      height: 55px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: white;
+      padding: 5px;
+    }
+
+    .pr-logo-placeholder {
+      width: 55px;
+      height: 55px;
+      border-radius: 12px;
+      background: white;
+      color: #176b55;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      font-weight: 800;
+    }
+
+    .pr-header h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+    }
+
+    .pr-header p {
+      margin: 0;
+      color: #e0eee8;
+      font-size: 13px;
+    }
+
+    .pr-header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pr-button {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      background: white;
+      color: #176b55;
+      border: none;
+    }
+
+    .pr-button:hover {
+      background: #e8f3ee;
+      color: #124d3d;
+    }
+
+    .pr-panel {
+      background: white;
+      border: 1px solid #e8eeeb;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 22px;
+    }
+
+    .pr-panel h2 {
+      font-size: 17px;
+      color: #102f2b;
+      margin: 0 0 17px;
+    }
+
+    .pr-muted {
+      color: #718078;
+      font-size: 13px;
+    }
+
+    .pr-filter {
+      display: flex;
+      align-items: end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pr-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pr-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #40534b;
+    }
+
+    .pr-field input {
+      padding: 10px 12px;
+      border: 1px solid #dce6e0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .pr-submit {
+      background: #176b55;
+      color: white;
+      padding: 11px 19px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pr-error {
+      background: #fff4e5;
+      color: #925500;
+      border: 1px solid #f2d7a6;
+      padding: 11px 14px;
+      border-radius: 9px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .pr-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .pr-stat {
+      background: white;
+      border: 1px solid #e8eeeb;
+      border-radius: 13px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .pr-stat-label {
+      color: #718078;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .pr-stat-value {
+      color: #102f2b;
+      font-size: 23px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .pr-stat-note {
+      color: #829087;
+      font-size: 11px;
+      margin-top: 7px;
+    }
+
+    .pr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .pr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .pr-table th,
+    .pr-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #edf1ee;
+      text-align: left;
+    }
+
+    .pr-table th {
+      color: #718078;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .pr-table td:last-child,
+    .pr-table th:last-child {
+      text-align: right;
+    }
+
+    .pr-empty {
+      padding: 15px 0;
+      color: #829087;
+      font-size: 13px;
+    }
+
+    .pr-total-row td {
+      font-weight: 800;
+      color: #102f2b;
+    }
+
+    .pr-footer {
+      text-align: center;
+      color: #829087;
+      font-size: 11px;
+      padding: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .purchasing-reports {
+        padding: 12px;
+      }
+
+      .pr-header {
+        padding: 20px;
+      }
+
+      .pr-stat-value {
+        font-size: 20px;
+      }
+    }
+  </style>
+
+  <div class="pr-header">
+    <div class="pr-brand">
+      <% if @business.logo.attached? %>
+        <%= image_tag @business.logo, class: "pr-logo", alt: "#{@business.name} logo" %>
+      <% else %>
+        <div class="pr-logo-placeholder">SP</div>
+      <% end %>
+
+      <div>
+        <h1>Purchasing Reports</h1>
+        <p><%= @business.name %> · Supplier spending and delivery performance</p>
+      </div>
+    </div>
+
+    <div class="pr-header-actions">
+      <%= link_to "Purchases History",
+                  business_purchases_path(@business),
+                  class: "pr-button" %>
+      <%= link_to "Dashboard",
+                  business_dashboard_path(@business),
+                  class: "pr-button" %>
+    </div>
+  </div>
+
+  <% if @date_error.present? %>
+    <div class="pr-error"><%= @date_error %></div>
+  <% end %>
+
+  <div class="pr-panel">
+    <h2>Report Period</h2>
+
+    <%= form_with url: business_purchasing_reports_path(@business),
+                  method: :get,
+                  local: true do %>
+      <div class="pr-filter">
+        <div class="pr-field">
+          <%= label_tag :start_date, "Start date" %>
+          <%= date_field_tag :start_date, @start_date, required: true %>
+        </div>
+
+        <div class="pr-field">
+          <%= label_tag :end_date, "End date" %>
+          <%= date_field_tag :end_date, @end_date, required: true %>
+        </div>
+
+        <%= submit_tag "Apply Filter", class: "pr-submit" %>
+      </div>
+    <% end %>
+
+    <p class="pr-muted">
+      Purchase orders use their creation dates. Supplier payments use payment dates.
+      Deliveries use their actual receipt dates.
+    </p>
+  </div>
+
+  <div class="pr-stats">
+    <div class="pr-stat">
+      <div class="pr-stat-label">Committed Purchases</div>
+      <div class="pr-stat-value"><%= @purchases_count %></div>
+      <div class="pr-stat-note">Ordered, partially received and received</div>
+    </div>
+
+    <div class="pr-stat">
+      <div class="pr-stat-label">Committed Purchase Value</div>
+      <div class="pr-stat-value">
+        <%= number_to_currency(@purchases_total, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <div class="pr-stat-note">Excludes drafts and cancelled purchases</div>
+    </div>
+
+    <div class="pr-stat">
+      <div class="pr-stat-label">Supplier Payments</div>
+      <div class="pr-stat-value">
+        <%= number_to_currency(@supplier_payments_total, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <div class="pr-stat-note"><%= @supplier_payments_count %> payment records in this period</div>
+    </div>
+
+    <div class="pr-stat">
+      <div class="pr-stat-label">Goods Received Value</div>
+      <div class="pr-stat-value">
+        <%= number_to_currency(@received_goods_value, unit: "#{@business.currency} ", precision: 2) %>
+      </div>
+      <div class="pr-stat-note"><%= @quantity_received %> units received</div>
+    </div>
+
+    <div class="pr-stat">
+      <div class="pr-stat-label">Outstanding Supplier Balances</div>
+      <div class="pr-stat-value">
+        <%= number_to_currency(
+              @supplier_outstanding_balances.sum { |_name, balance| balance },
+              unit: "#{@business.currency} ",
+              precision: 2
+            ) %>
+      </div>
+      <div class="pr-stat-note">Current balances on committed purchases</div>
+    </div>
+
+    <div class="pr-stat">
+      <div class="pr-stat-label">Delivery Receipts</div>
+      <div class="pr-stat-value"><%= @receipts_count %></div>
+      <div class="pr-stat-note">Recorded deliveries in this period</div>
+    </div>
+  </div>
+
+  <div class="pr-grid">
+
+    <div class="pr-panel">
+      <h2>Purchase Status Breakdown</h2>
+
+      <% if @purchase_status_breakdown.any? %>
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Purchases</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @purchase_status_breakdown.each do |status, count| %>
+              <tr>
+                <td><%= status.humanize %></td>
+                <td><%= count %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="pr-empty">No purchases found for this period.</div>
+      <% end %>
+
+      <p class="pr-muted">
+        Draft purchases: <strong><%= @draft_purchases_count %></strong>
+        · Cancelled purchases: <strong><%= @cancelled_purchases_count %></strong>
+      </p>
+    </div>
+
+    <div class="pr-panel">
+      <h2>Purchase Value by Supplier</h2>
+
+      <% if @supplier_purchase_breakdown.any? %>
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Purchase Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @supplier_purchase_breakdown.each do |supplier, amount| %>
+              <tr>
+                <td><%= supplier %></td>
+                <td><%= number_to_currency(amount, unit: "#{@business.currency} ", precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="pr-empty">No committed purchases found.</div>
+      <% end %>
+    </div>
+
+    <div class="pr-panel">
+      <h2>Supplier Payment Methods</h2>
+
+      <% if @payment_method_breakdown.any? %>
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Payment Method</th>
+              <th>Amount Paid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @payment_method_breakdown.each do |method, amount| %>
+              <tr>
+                <td><%= method.humanize %></td>
+                <td><%= number_to_currency(amount, unit: "#{@business.currency} ", precision: 2) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="pr-empty">No supplier payments found for this period.</div>
+      <% end %>
+    </div>
+
+    <div class="pr-panel">
+      <h2>Outstanding Balances by Supplier</h2>
+
+      <% if @supplier_outstanding_balances.any? %>
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th>Balance Due</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @supplier_outstanding_balances.each do |supplier, balance| %>
+              <tr>
+                <td><%= supplier %></td>
+                <td><%= number_to_currency(balance, unit: "#{@business.currency} ", precision: 2) %></td>
+              </tr>
+            <% end %>
+            <tr class="pr-total-row">
+              <td>Total</td>
+              <td>
+                <%= number_to_currency(
+                      @supplier_outstanding_balances.sum { |_name, balance| balance },
+                      unit: "#{@business.currency} ",
+                      precision: 2
+                    ) %>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="pr-empty">There are no outstanding supplier balances.</div>
+      <% end %>
+    </div>
+
+  </div>
+
+  <div class="pr-footer">
+    StockPilot · Purchasing Reports · <%= Date.current.strftime("%d %B %Y") %>
+  </div>
+
+</div>

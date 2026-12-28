@@ -11,7 +11,7 @@ class PasswordResetMailerTest < ActionMailer::TestCase
     mail = PasswordResetMailer.reset_email(@user, @token)
 
     assert_equal [@user.email], mail.to
-    assert_equal ["from@example.com"], mail.from
+    assert_equal ["scribepas@gmail.com"], mail.from
     assert_equal "Reset your StockPilot password", mail.subject
   end
 

@@ -1,0 +1,345 @@
+
+<div class="sp-dashboard">
+
+  <div class="sp-header">
+    <div>
+      <h1>Purchase Details</h1>
+      <p class="sp-muted">
+        <%= @purchase.purchase_number %> · <%= @business.name %>
+      </p>
+    </div>
+
+    <%= link_to "Back to Purchases",
+                business_purchases_path(@business),
+                class: "sp-back" %>
+  </div>
+
+  <% if flash[:notice].present? %>
+    <div class="sp-alert"><%= flash[:notice] %></div>
+  <% end %>
+
+  <% if flash[:alert].present? %>
+    <div class="sp-alert sp-alert-error"><%= flash[:alert] %></div>
+  <% end %>
+
+  <div class="sp-stats-grid">
+    <div class="sp-stat-card">
+      <span>Purchase Total</span>
+      <strong><%= number_to_currency(@purchase.total_amount, unit: "#{@business.currency} ") %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Amount Paid</span>
+      <strong><%= number_to_currency(@purchase.amount_paid, unit: "#{@business.currency} ") %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Balance Due</span>
+      <strong><%= number_to_currency(@purchase.balance_due, unit: "#{@business.currency} ") %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Delivery Status</span>
+      <strong><%= @purchase.status.humanize %></strong>
+    </div>
+
+    <div class="sp-stat-card">
+      <span>Payment Status</span>
+      <strong><%= @purchase.payment_status.humanize %></strong>
+    </div>
+  </div>
+
+  <% if @purchase.balance_due.positive? && !@purchase.cancelled? %>
+    <div class="sp-form-section">
+      <h2>Record Supplier Payment</h2>
+
+      <%= form_with(
+            model: SupplierPayment.new,
+            url: business_purchase_supplier_payments_path(@business, @purchase),
+            local: true
+          ) do |form| %>
+
+        <div class="sp-form-grid">
+          <div class="sp-field">
+            <%= form.label :amount, "Payment Amount" %>
+            <%= form.number_field :amount,
+                min: 0.01,
+                max: @purchase.balance_due,
+                step: 0.01,
+                required: true,
+                placeholder: "Enter amount" %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :payment_method, "Payment Method" %>
+            <%= form.select :payment_method,
+                SupplierPayment::PAYMENT_METHODS.map { |method|
+                  [method.humanize, method]
+                },
+                { prompt: "Select payment method" },
+                required: true %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :paid_at, "Payment Date" %>
+            <%= form.datetime_local_field :paid_at,
+                value: Time.current.strftime("%Y-%m-%dT%H:%M"),
+                required: true %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :reference, "Transaction Reference" %>
+            <%= form.text_field :reference,
+                placeholder: "e.g. M-Pesa transaction code" %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :notes, "Notes" %>
+            <%= form.text_area :notes,
+                rows: 3,
+                placeholder: "Optional payment notes" %>
+          </div>
+        </div>
+
+        <p class="sp-muted">
+          Outstanding balance:
+          <strong>
+            <%= number_to_currency(
+                  @purchase.balance_due,
+                  unit: "#{@business.currency} "
+                ) %>
+          </strong>
+        </p>
+
+        <%= form.submit "Record Payment", class: "sp-primary-button" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="sp-form-section">
+    <h2>Supplier and Purchase Information</h2>
+
+    <div class="sp-form-grid">
+      <div class="sp-field">
+        <strong>Supplier</strong>
+        <p><%= @purchase.supplier.name %></p>
+      </div>
+
+      <div class="sp-field">
+        <strong>Created By</strong>
+        <p><%= @purchase.user.email %></p>
+      </div>
+
+      <div class="sp-field">
+        <strong>Purchase Date</strong>
+        <p><%= l(@purchase.created_at, format: :long) %></p>
+      </div>
+
+      <div class="sp-field">
+        <strong>Expected Delivery</strong>
+        <p><%= @purchase.expected_at ? l(@purchase.expected_at, format: :long) : "Not specified" %></p>
+      </div>
+
+      <div class="sp-field">
+        <strong>Subtotal</strong>
+        <p><%= number_to_currency(@purchase.subtotal, unit: "#{@business.currency} ") %></p>
+      </div>
+
+      <div class="sp-field">
+        <strong>Discount</strong>
+        <p><%= number_to_currency(@purchase.discount_amount, unit: "#{@business.currency} ") %></p>
+      </div>
+    </div>
+
+    <% if @purchase.notes.present? %>
+      <div class="sp-field">
+        <strong>Notes</strong>
+        <p><%= simple_format(@purchase.notes) %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="sp-form-section">
+    <h2>Purchase Items</h2>
+
+    <% if @purchase_items.any? %>
+      <div class="sp-table-wrapper">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Quantity Ordered</th>
+              <th>Unit Cost</th>
+              <th>Total Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @purchase_items.each do |item| %>
+              <tr>
+                <td><%= item.product_name %></td>
+                <td><%= item.sku.presence || "—" %></td>
+                <td><%= item.quantity %></td>
+                <td><%= number_to_currency(item.unit_cost, unit: "#{@business.currency} ") %></td>
+                <td><%= number_to_currency(item.total_cost, unit: "#{@business.currency} ") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="sp-muted">No purchase items recorded.</p>
+    <% end %>
+  </div>
+  <% if %w[ordered partially_received].include?(@purchase.status) %>
+    <div class="sp-form-section">
+      <h2>Record Delivery</h2>
+      <p class="sp-muted">
+        Enter the quantities delivered by the supplier. You can record partial deliveries.
+      </p>
+
+      <%= form_with(
+            scope: :purchase_receipt,
+            url: business_purchase_purchase_receipts_path(@business, @purchase),
+            local: true
+          ) do |form| %>
+
+        <div class="sp-form-grid">
+          <div class="sp-field">
+            <%= form.label :delivery_reference, "Delivery Reference" %>
+            <%= form.text_field :delivery_reference,
+                placeholder: "e.g. Delivery note number" %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :received_at, "Date Received" %>
+            <%= form.datetime_local_field :received_at,
+                value: Time.current.strftime("%Y-%m-%dT%H:%M"),
+                required: true %>
+          </div>
+
+          <div class="sp-field">
+            <%= form.label :notes, "Notes" %>
+            <%= form.text_area :notes,
+                rows: 3,
+                placeholder: "Optional delivery notes" %>
+          </div>
+        </div>
+
+        <h3>Items Received</h3>
+
+        <div class="sp-table-wrapper">
+          <table class="sp-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Ordered</th>
+                <th>Previously Received</th>
+                <th>Remaining</th>
+                <th>Receive Now</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <% @purchase_items.each do |item| %>
+                <% remaining = @remaining_quantities[item.id] %>
+                <% received = item.quantity - remaining %>
+
+                <% if remaining.positive? %>
+                  <tr>
+                    <td><%= item.product_name %></td>
+                    <td><%= item.quantity %></td>
+                    <td><%= received %></td>
+                    <td><%= remaining %></td>
+                    <td>
+                      <%= hidden_field_tag "purchase_receipt[items][][purchase_item_id]",
+                          item.id %>
+                      <%= number_field_tag "purchase_receipt[items][][quantity_received]",
+                          nil,
+                          min: 1,
+                          max: remaining,
+                          step: 1,
+                          placeholder: "Quantity",
+                          required: false %>
+                    </td>
+                  </tr>
+                <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+
+        <%= form.submit "Record Delivery", class: "sp-primary-button" %>
+      <% end %>
+    </div>
+  <% end %>
+  <div class="sp-form-section">
+    <h2>Delivery Receipts</h2>
+
+    <% if @purchase_receipts.any? %>
+      <div class="sp-table-wrapper">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Receipt Number</th>
+              <th>Received Date</th>
+              <th>Items</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @purchase_receipts.each do |receipt| %>
+              <tr>
+                <td><%= receipt.receipt_number %></td>
+                <td><%= l(receipt.received_at, format: :short) %></td>
+                <td><%= receipt.purchase_receipt_items.count %></td>
+                <td><%= receipt.notes.presence || "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="sp-muted">No deliveries have been recorded yet.</p>
+    <% end %>
+  </div>
+
+  <div class="sp-form-section">
+    <h2>Supplier Payments</h2>
+
+    <% if @supplier_payments.any? %>
+      <div class="sp-table-wrapper">
+        <table class="sp-table">
+          <thead>
+            <tr>
+              <th>Payment Date</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Recorded By</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @supplier_payments.each do |payment| %>
+              <tr>
+                <td><%= l(payment.paid_at, format: :short) %></td>
+                <td><%= number_to_currency(payment.amount, unit: "#{@business.currency} ") %></td>
+                <td><%= payment.payment_method.humanize %></td>
+                <td><%= payment.reference.presence || "—" %></td>
+                <td><%= payment.user.email %></td>
+                <td><%= payment.notes.presence || "—" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="sp-muted">No supplier payments recorded yet.</p>
+    <% end %>
+  </div>
+
+</div>
