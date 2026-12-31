@@ -1,4 +1,3 @@
-
 <div class="sp-dashboard">
 
   <div class="sp-header">
@@ -201,6 +200,10 @@
             <th>Ordered Qty</th>
             <th>Received Qty</th>
             <th>Fulfilment</th>
+            <th>On-Time</th>
+            <th>Late</th>
+            <th>Pending</th>
+            <th>On-Time Rate</th>
             <th>Amount Paid</th>
             <th>Outstanding</th>
           </tr>
@@ -240,7 +243,23 @@
                     <span style="width: <%= [[performance[:fulfilment_rate], 0].max, 100].min %>%"></span>
                   </div>
                 </td>
+                <td class="supplier-report-positive">
+                  <%= performance[:on_time_deliveries] %>
+                </td>
 
+                <td class="<%= performance[:late_deliveries].positive? ? 'supplier-report-warning' : 'supplier-report-positive' %>">
+                  <%= performance[:late_deliveries] %>
+                </td>
+
+                <td>
+                  <%= performance[:pending_deliveries] %>
+                </td>
+
+                <td>
+                  <span class="<%= performance[:on_time_rate] >= 90 ? 'supplier-report-positive' : 'supplier-report-warning' %>">
+                    <%= number_to_percentage(performance[:on_time_rate], precision: 2) %>
+                  </span>
+                </td>
                 <td>
                   <%= number_to_currency(performance[:paid_amount], unit: "#{currency} ") %>
                 </td>
@@ -251,12 +270,12 @@
               </tr>
             <% end %>
           <% else %>
-            <tr>
-              <td colspan="9" class="supplier-report-empty">
-                No supplier performance data is available yet.
-                Create and confirm purchases to begin tracking performance.
-              </td>
-            </tr>
+          <tr>
+          <td colspan="13" class="supplier-report-empty">
+            No supplier performance data is available yet.
+            Create and confirm purchases to begin tracking performance.
+          </td>
+        </tr>
           <% end %>
         </tbody>
       </table>
