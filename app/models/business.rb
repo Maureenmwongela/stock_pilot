@@ -1,7 +1,13 @@
 
 class Business < ApplicationRecord
   belongs_to :user
-
+  AUTOMATION_SETTINGS = %i[
+    low_stock_alerts_enabled
+    customer_payment_reminders_enabled
+    supplier_payment_reminders_enabled
+    overdue_summaries_enabled
+    daily_summaries_enabled
+  ].freeze
   has_one_attached :logo
 
   has_many :sales, dependent: :restrict_with_error
@@ -11,6 +17,7 @@ class Business < ApplicationRecord
   has_many :suppliers, dependent: :restrict_with_error
   has_many :purchases, dependent: :restrict_with_error
   has_many :expenses, dependent: :restrict_with_error
+  has_many :low_stock_alerts, dependent: :restrict_with_error
   BUSINESS_TYPES = [
     "Retail",
     "Supermarket",

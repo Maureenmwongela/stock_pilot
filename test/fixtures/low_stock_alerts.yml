@@ -1,0 +1,2 @@
+# No default low stock alert fixtures.
+# Tests create alert records explicitly.

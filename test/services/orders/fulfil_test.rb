@@ -28,6 +28,10 @@ module Orders
       end
 
       sale = service.sale
+      assert_equal @order.due_date, sale.due_date
+      assert_equal @order.customer_name, sale.customer_name
+      assert_equal @order.customer_email, sale.customer_email
+      assert_equal @order.customer_phone, sale.customer_phone
       sale_item = sale.sale_items.first
       movement = sale_item.stock_movement
 

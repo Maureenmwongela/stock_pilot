@@ -1,4 +1,4 @@
-
+﻿
 require "test_helper"
 
 class ProductTest < ActiveSupport::TestCase
@@ -151,6 +151,15 @@ class ProductTest < ActiveSupport::TestCase
     )
 
     assert @product.genuine_stock_activity?
+    assert_not @product.can_be_permanently_deleted?
+  end
+  test "low stock alert history prevents permanent deletion" do
+    LowStockAlert.create!(
+      product: @product,
+      business: @product.business,
+      alerted_at: Time.current
+    )
+
     assert_not @product.can_be_permanently_deleted?
   end
 end

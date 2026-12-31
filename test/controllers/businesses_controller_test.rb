@@ -115,7 +115,29 @@ class BusinessesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to business_dashboard_path(business)
   end
+  test "should update business automation preferences" do
+    business = businesses(:one)
 
+    patch business_path(business), params: {
+      business: {
+        low_stock_alerts_enabled: false,
+        customer_payment_reminders_enabled: false,
+        supplier_payment_reminders_enabled: false,
+        overdue_summaries_enabled: false,
+        daily_summaries_enabled: false
+      }
+    }
+
+    business.reload
+
+    assert_not business.low_stock_alerts_enabled?
+    assert_not business.customer_payment_reminders_enabled?
+    assert_not business.supplier_payment_reminders_enabled?
+    assert_not business.overdue_summaries_enabled?
+    assert_not business.daily_summaries_enabled?
+
+    assert_redirected_to business_dashboard_path(business)
+  end
   test "should reject invalid business updates" do
     business = businesses(:one)
 

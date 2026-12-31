@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+
+ENV["RAILS_ENV"] ||= "development"
+
+require_relative "../config/environment"
+
+begin
+  Rails.logger.info("[OverduePaymentsAutomation] Starting overdue payment reminders")
+
+  OverduePayments::SendRemindersJob.perform_now
+
+  Rails.logger.info("[OverduePaymentsAutomation] Overdue payment reminders finished")
+rescue StandardError => e
+  Rails.logger.error("[OverduePaymentsAutomation] Failed: #{e.class}: #{e.message}")
+  Rails.logger.error(e.full_message)
+
+  exit 1
+end

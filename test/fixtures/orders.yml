@@ -7,6 +7,7 @@ one:
   customer_email: jane@example.com
   status: pending
   expected_at: 2026-12-15 10:00:00
+  due_date: 2027-01-15
   notes: Please prepare the order carefully.
   subtotal: 19.98
   discount_amount: 0.00

@@ -54,12 +54,33 @@ class Purchase < ApplicationRecord
   validate :status_transition_is_allowed, on: :update
   validate :received_status_requires_receipt, on: :update
 
+  scope :overdue, -> {
+    where(payment_status: %w[unpaid partially_paid])
+      .where(status: %w[ordered partially_received received])
+      .where("due_date < ?", Date.current)
+      .where(
+        "purchases.total_amount > COALESCE(
+          (SELECT SUM(supplier_payments.amount)
+           FROM supplier_payments
+           WHERE supplier_payments.purchase_id = purchases.id), 0
+        )"
+      )
+  }
+
   def amount_paid
     supplier_payments.sum(:amount)
   end
 
   def balance_due
     [total_amount - amount_paid, 0].max
+  end
+
+  def overdue?
+    %w[ordered partially_received received].include?(status) &&
+      !paid? &&
+      due_date.present? &&
+      due_date < Date.current &&
+      balance_due.positive?
   end
 
   def refresh_payment_status!
@@ -153,6 +174,7 @@ class Purchase < ApplicationRecord
       "cannot change from #{previous_status} to #{next_status}"
     )
   end
+
   def received_status_requires_receipt
     return unless status == "received"
     return unless will_save_change_to_status?

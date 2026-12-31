@@ -1,0 +1,18 @@
+#!/usr/bin/env ruby
+
+ENV["RAILS_ENV"] ||= "development"
+
+require_relative "../config/environment"
+
+begin
+  Rails.logger.info("[DailyBusinessSummariesAutomation] Starting daily business summaries")
+
+  BusinessSummaries::SendDailySummariesJob.perform_now
+
+  Rails.logger.info("[DailyBusinessSummariesAutomation] Daily business summaries finished")
+rescue StandardError => e
+  Rails.logger.error("[DailyBusinessSummariesAutomation] Failed: #{e.class}: #{e.message}")
+  Rails.logger.error(e.full_message)
+
+  exit 1
+end

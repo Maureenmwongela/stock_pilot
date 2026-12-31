@@ -1,0 +1,48 @@
+
+<div style="background:#f4f8f6;padding:35px 15px;font-family:Arial,sans-serif;color:#102f2b;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;padding:35px;">
+    <h2 style="color:#176b55;text-align:center;">StockPilot</h2>
+
+    <h3>Low stock notification</h3>
+
+    <p>Hello <%= @business.user.name %>,</p>
+
+    <p>
+      The following products in <strong><%= @business.name %></strong>
+      have reached or fallen below their low-stock thresholds.
+    </p>
+
+    <table style="width:100%;border-collapse:collapse;margin:25px 0;">
+      <thead>
+        <tr style="background:#eef6f2;">
+          <th style="padding:12px;text-align:left;">Product</th>
+          <th style="padding:12px;text-align:left;">SKU</th>
+          <th style="padding:12px;text-align:right;">Quantity</th>
+          <th style="padding:12px;text-align:right;">Threshold</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @alerts.each do |alert| %>
+          <tr>
+            <td style="padding:12px;border-bottom:1px solid #e5eee9;">
+              <%= alert.product.name %>
+            </td>
+            <td style="padding:12px;border-bottom:1px solid #e5eee9;">
+              <%= alert.product.sku %>
+            </td>
+            <td style="padding:12px;text-align:right;border-bottom:1px solid #e5eee9;">
+              <strong style="color:#c0392b;"><%= alert.product.quantity %></strong>
+            </td>
+            <td style="padding:12px;text-align:right;border-bottom:1px solid #e5eee9;">
+              <%= alert.product.low_stock_threshold %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <p>Please review your inventory and arrange replenishment where necessary.</p>
+
+    <p style="font-weight:bold;color:#176b55;">The StockPilot Team</p>
+  </div>
+</div>

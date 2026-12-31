@@ -1,0 +1,19 @@
+
+#!/usr/bin/env ruby
+
+ENV["RAILS_ENV"] ||= "development"
+
+require_relative "../config/environment"
+
+begin
+  Rails.logger.info("[LowStockAutomation] Starting low-stock check")
+
+  Inventory::CheckLowStockAlertsJob.perform_now
+
+  Rails.logger.info("[LowStockAutomation] Low-stock check finished")
+rescue StandardError => e
+  Rails.logger.error("[LowStockAutomation] Failed: #{e.class}: #{e.message}")
+  Rails.logger.error(e.full_message)
+
+  exit 1
+end

@@ -1,0 +1,17 @@
+
+StockPilot - Low Stock Notification
+
+Hello <%= @business.user.name %>,
+
+The following products in <%= @business.name %> have reached or fallen below their low-stock thresholds:
+
+<% @alerts.each do |alert| %>
+Product: <%= alert.product.name %>
+SKU: <%= alert.product.sku %>
+Current quantity: <%= alert.product.quantity %>
+Low-stock threshold: <%= alert.product.low_stock_threshold %>
+
+<% end %>
+Please review your inventory and arrange replenishment where necessary.
+
+The StockPilot Team

@@ -4,8 +4,8 @@ module Orders
     attr_reader :order, :errors
 
     def initialize(business:, user:, customer_name:, customer_phone: nil,
-                   customer_email: nil, items:, discount_amount: 0,
-                   expected_at: nil, notes: nil)
+                    customer_email: nil, items:, discount_amount: 0,
+                    expected_at: nil, due_date: nil, notes: nil)
       @business = business
       @user = user
       @customer_name = customer_name
@@ -14,6 +14,7 @@ module Orders
       @items = items
       @discount_amount = discount_amount
       @expected_at = expected_at
+      @due_date = due_date
       @notes = notes
       @errors = []
       @order = @business.orders.new
@@ -64,6 +65,7 @@ module Orders
           customer_email: @customer_email,
           status: "pending",
           expected_at: @expected_at,
+          due_date: @due_date,
           notes: @notes,
           subtotal: subtotal,
           discount_amount: discount,

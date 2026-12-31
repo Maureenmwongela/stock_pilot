@@ -47,7 +47,12 @@ class BusinessesController < ApplicationController
       :phone,
       :email,
       :address,
-      :logo
+      :logo,
+      :low_stock_alerts_enabled,
+      :customer_payment_reminders_enabled,
+      :supplier_payment_reminders_enabled,
+      :overdue_summaries_enabled,
+      :daily_summaries_enabled
     )
   end
 end

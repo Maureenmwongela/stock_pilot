@@ -52,6 +52,14 @@
           <%= f.label :expected_at, "Expected Fulfilment Date" %>
           <%= f.datetime_local_field :expected_at %>
         </div>
+
+        <div class="sp-field">
+          <%= f.label :due_date, "Payment Due Date" %>
+          <%= f.date_field :due_date %>
+          <small class="sp-muted">
+            When the customer should complete payment.
+          </small>
+        </div>
       </div>
     </div>
 
@@ -60,33 +68,38 @@
 
       <% if @products.any? %>
         <div id="order-items">
-        <% submitted_items = params.dig(:order, :items) || [] %>
-        <% 5.times do |index| %>
+          <% submitted_items = params.dig(:order, :items) || [] %>
+
+          <% 5.times do |index| %>
             <% item = submitted_items[index] || {} %>
+
             <div class="sp-order-item">
               <div class="sp-field">
                 <label>Product</label>
+
                 <select name="order[items][][product_id]">
                   <option value="">Select product</option>
+
                   <% @products.each do |product| %>
                     <option value="<%= product.id %>"
-                    <%= "selected" if (item[:product_id] || item["product_id"]).to_s == product.id.to_s %>>
-              <%= product.name %> -
-              <%= number_to_currency(product.selling_price, unit: "#{@business.currency} ") %>
-              (Stock: <%= product.quantity %>)
-            </option>
+                      <%= "selected" if (item[:product_id] || item["product_id"]).to_s == product.id.to_s %>>
+                      <%= product.name %> -
+                      <%= number_to_currency(product.selling_price, unit: "#{@business.currency} ") %>
+                      (Stock: <%= product.quantity %>)
+                    </option>
                   <% end %>
                 </select>
               </div>
 
               <div class="sp-field">
                 <label>Quantity</label>
+
                 <input type="number"
-       name="order[items][][quantity]"
-       min="1"
-       step="1"
-       placeholder="Quantity"
-       value="<%= item[:quantity] || item["quantity"] %>">
+                       name="order[items][][quantity]"
+                       min="1"
+                       step="1"
+                       placeholder="Quantity"
+                       value="<%= item[:quantity] || item["quantity"] %>">
               </div>
             </div>
           <% end %>
@@ -111,7 +124,7 @@
 
       <div class="sp-form-grid">
         <div class="sp-field">
-        <%= f.label :discount_amount, "Discount (#{@business.currency})" %>
+          <%= f.label :discount_amount, "Discount (#{@business.currency})" %>
           <%= f.number_field :discount_amount,
                              min: 0,
                              step: "0.01",
@@ -128,7 +141,8 @@
     </div>
 
     <div class="sp-form-actions">
-      <%= f.submit "Create Order", class: "sp-button",
+      <%= f.submit "Create Order",
+                   class: "sp-button",
                    disabled: @products.empty? %>
 
       <%= link_to "Cancel",

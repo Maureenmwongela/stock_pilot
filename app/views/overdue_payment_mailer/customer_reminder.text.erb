@@ -1,0 +1,22 @@
+StockPilot - Payment Reminder
+
+Hello <%= @sale.customer_name.presence || "Customer" %>,
+
+This is a friendly reminder that payment for your purchase from
+<%= @business.name %> is overdue.
+
+Receipt number: <%= @sale.receipt_number %>
+Due date: <%= @sale.due_date.strftime("%d %b %Y") %>
+
+Total amount: <%= number_to_currency(@sale.total_amount, unit: @business.currency) %>
+Amount paid: <%= number_to_currency(@sale.amount_paid, unit: @business.currency) %>
+Outstanding balance: <%= number_to_currency(@sale.balance_due, unit: @business.currency) %>
+
+Kindly arrange payment of the outstanding balance at your earliest convenience.
+
+If you have already paid, please disregard this reminder.
+
+Thank you for your business.
+
+The <%= @business.name %> Team
+Powered by StockPilot

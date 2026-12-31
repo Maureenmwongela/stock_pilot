@@ -1,5 +1,4 @@
-
-class ProductsController < ApplicationController
+﻿class ProductsController < ApplicationController
   before_action :require_login
   before_action :set_business
   before_action :set_product, only: [
@@ -42,47 +41,47 @@ class ProductsController < ApplicationController
     @product = @business.products.new
     @categories = @business.categories.order(:name)
   end
-def create
-  @product = @business.products.new(create_product_params)
-  @categories = @business.categories.order(:name)
 
-  opening_quantity = @product.quantity
-  @product.quantity = 0
+  def create
+    @product = @business.products.new(create_product_params)
+    @categories = @business.categories.order(:name)
 
-  creation_succeeded = false
+    opening_quantity = @product.quantity
+    @product.quantity = 0
 
-  Product.transaction do
-    if @product.save
-      service = Inventory::RecordMovement.new(
-        product: @product,
-        user: current_user,
-        movement_type: "opening_stock",
-        quantity_change: opening_quantity,
-        notes: "Opening stock recorded when product was created."
-      )
+    creation_succeeded = false
 
-      if service.call
-        creation_succeeded = true
-      else
-        service.errors.each do |message|
-          @product.errors.add(:base, message)
+    Product.transaction do
+      if @product.save
+        service = Inventory::RecordMovement.new(
+          product: @product,
+          user: current_user,
+          movement_type: "opening_stock",
+          quantity_change: opening_quantity,
+          notes: "Opening stock recorded when product was created."
+        )
+
+        if service.call
+          creation_succeeded = true
+        else
+          service.errors.each do |message|
+            @product.errors.add(:base, message)
+          end
+
+          raise ActiveRecord::Rollback
         end
-
+      else
         raise ActiveRecord::Rollback
       end
+    end
+
+    if creation_succeeded
+      redirect_to business_products_path(@business),
+                  notice: "Product created successfully."
     else
-      raise ActiveRecord::Rollback
+      render :new, status: :unprocessable_content
     end
   end
-
-  if creation_succeeded
-    redirect_to business_products_path(@business),
-                notice: "Product created successfully."
-  else
-    render :new, status: :unprocessable_content
-  end
-end
-
 
   def edit
     @categories = @business.categories.order(:name)
@@ -116,7 +115,7 @@ end
   def destroy
     unless @product.can_be_permanently_deleted?
       redirect_to business_product_path(@business, @product),
-                  alert: "This product has stock activity and cannot be deleted. Archive it instead."
+              alert: "This product has stock activity or alert history and cannot be deleted. Archive it instead."
       return
     end
 

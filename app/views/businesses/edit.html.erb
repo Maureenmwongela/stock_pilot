@@ -147,6 +147,58 @@
       padding: 25px 19px;
     }
   }
+  .sp-automation-section {
+    margin: 30px 0;
+    padding: 22px;
+    background: #f7faf8;
+    border: 1px solid #e0eae4;
+    border-radius: 12px;
+  }
+
+  .sp-automation-section h2 {
+    margin: 0 0 8px;
+    color: #145c49;
+    font-size: 19px;
+    font-weight: 850;
+  }
+
+  .sp-automation-section > p {
+    margin: 0 0 20px;
+    color: #718078;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .sp-automation-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid #e5eee8;
+  }
+
+  .sp-automation-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #176b55;
+    flex-shrink: 0;
+  }
+
+  .sp-automation-option label {
+    color: #263b32;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .sp-automation-option small {
+    display: block;
+    margin-top: 4px;
+    color: #87958e;
+    font-size: 12px;
+    line-height: 1.5;
+  }
 </style>
 
 <div class="sp-business-edit">
@@ -204,11 +256,11 @@
       </div>
 
       <div class="sp-edit-field">
-        <%= form.label :email, "Business Email" %>
-        <%= form.email_field :email,
-            autocomplete: "email",
-            placeholder: "business@example.com" %>
-      </div>
+      <%= form.label :email, "Business Email" %>
+      <%= form.email_field :email,
+          autocomplete: "email",
+          placeholder: "business@example.com" %>
+    </div>
 
       <div class="sp-edit-field">
         <%= form.label :address, "Business Address" %>
@@ -218,33 +270,78 @@
       </div>
 
       <div class="sp-edit-field">
-        <%= form.label :logo, "Business Logo" %>
+      <%= form.label :logo, "Business Logo" %>
 
-        <% if @business.logo.attached? %>
-          <div class="sp-current-logo">
-            <p>Current logo</p>
-            <%= image_tag @business.logo,
-                alt: "#{@business.name} logo" %>
-          </div>
-        <% end %>
+      <% if @business.logo.attached? %>
+        <div class="sp-current-logo">
+          <p>Current logo</p>
+          <%= image_tag @business.logo,
+              alt: "#{@business.name} logo" %>
+        </div>
+      <% end %>
 
-        <%= form.file_field :logo,
-            accept: "image/png,image/jpeg,image/webp" %>
+      <%= form.file_field :logo,
+          accept: "image/png,image/jpeg,image/webp" %>
 
-        <small class="sp-edit-help">
-          Upload a new logo to replace the current one.
-          Leave blank to keep the existing logo.
-        </small>
+      <small class="sp-edit-help">
+        Upload a new logo to replace the current one.
+        Leave blank to keep the existing logo.
+      </small>
+    </div>
+
+    <div class="sp-automation-section">
+      <h2>Automation Preferences</h2>
+      <p>Choose which automatic notifications and summaries StockPilot should send.</p>
+
+      <div class="sp-automation-option">
+        <%= form.check_box :low_stock_alerts_enabled %>
+        <div>
+          <%= form.label :low_stock_alerts_enabled, "Low-stock alerts" %>
+          <small>Receive alerts when products reach their low-stock thresholds.</small>
+        </div>
       </div>
 
-      <%= form.submit "Save Business Changes",
-          class: "sp-edit-submit" %>
+      <div class="sp-automation-option">
+        <%= form.check_box :customer_payment_reminders_enabled %>
+        <div>
+          <%= form.label :customer_payment_reminders_enabled, "Customer payment reminders" %>
+          <small>Automatically remind customers about overdue payments.</small>
+        </div>
+      </div>
 
-    <% end %>
+      <div class="sp-automation-option">
+        <%= form.check_box :supplier_payment_reminders_enabled %>
+        <div>
+          <%= form.label :supplier_payment_reminders_enabled, "Supplier payment reminders" %>
+          <small>Enable reminders for outstanding supplier payments.</small>
+        </div>
+      </div>
 
-    <%= link_to "← Cancel and Return to Dashboard",
-        business_dashboard_path(@business),
-        class: "sp-edit-cancel" %>
+      <div class="sp-automation-option">
+        <%= form.check_box :overdue_summaries_enabled %>
+        <div>
+          <%= form.label :overdue_summaries_enabled, "Overdue payment summaries" %>
+          <small>Receive summaries of overdue customer and supplier payments.</small>
+        </div>
+      </div>
 
-  </div>
+      <div class="sp-automation-option">
+        <%= form.check_box :daily_summaries_enabled %>
+        <div>
+          <%= form.label :daily_summaries_enabled, "Daily business summaries" %>
+          <small>Receive daily reports covering sales, purchases and expenses.</small>
+        </div>
+      </div>
+    </div>
+
+    <%= form.submit "Save Business Changes",
+        class: "sp-edit-submit" %>
+
+  <% end %>
+
+  <%= link_to "Back to Business Dashboard",
+      business_dashboard_path(@business),
+      class: "sp-edit-cancel" %>
+
+</div>
 </div>

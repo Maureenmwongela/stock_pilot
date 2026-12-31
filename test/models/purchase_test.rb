@@ -149,4 +149,97 @@ class PurchaseTest < ActiveSupport::TestCase
     assert_equal "unpaid", @purchase.reload.payment_status
     assert_equal 0, @purchase.balance_due
   end
+  test "overdue scope includes unpaid purchases past due date" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.yesterday
+    )
+
+    assert_includes Purchase.overdue, @purchase
+  end
+
+  test "overdue scope includes partially paid purchases with balance" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.yesterday,
+      payment_status: "partially_paid"
+    )
+
+    SupplierPayment.create!(
+      purchase: @purchase,
+      user: @user,
+      amount: 200,
+      payment_method: "cash",
+      paid_at: Time.current
+    )
+
+    assert_includes Purchase.overdue, @purchase
+  end
+
+  test "overdue scope excludes purchases that are not yet due" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.tomorrow
+    )
+
+    assert_not_includes Purchase.overdue, @purchase
+  end
+
+  test "overdue scope excludes draft purchases" do
+    @purchase.update!(
+      due_date: Date.yesterday
+    )
+
+    assert_not_includes Purchase.overdue, @purchase
+  end
+
+  test "overdue scope excludes cancelled purchases" do
+    @purchase.update!(
+      status: "cancelled",
+      due_date: Date.yesterday
+    )
+
+    assert_not_includes Purchase.overdue, @purchase
+  end
+  test "overdue scope excludes purchases with zero outstanding balance" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.yesterday
+    )
+
+    SupplierPayment.create!(
+      purchase: @purchase,
+      user: @user,
+      amount: 900,
+      payment_method: "cash",
+      paid_at: Time.current
+    )
+
+    assert_not_includes Purchase.overdue, @purchase
+  end
+  test "overdue? returns true for an unpaid purchase past due date" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.yesterday
+    )
+
+    assert @purchase.overdue?
+  end
+
+  test "overdue? returns false for a purchase not yet due" do
+    @purchase.update!(
+      status: "ordered",
+      due_date: Date.tomorrow
+    )
+
+    assert_not @purchase.overdue?
+  end
+
+  test "overdue? returns false for a draft purchase" do
+    @purchase.update!(
+      due_date: Date.yesterday
+    )
+
+    assert_not @purchase.overdue?
+  end
 end

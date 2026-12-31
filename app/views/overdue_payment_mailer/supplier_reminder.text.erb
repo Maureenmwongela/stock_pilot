@@ -1,0 +1,20 @@
+StockPilot - Outstanding Supplier Payment Notification
+
+Hello <%= @supplier.name %>,
+
+This is a friendly reminder regarding an outstanding payment owed to you
+by <%= @business.name %>.
+
+Purchase number: <%= @purchase.purchase_number %>
+Due date: <%= @purchase.due_date.strftime("%d %b %Y") %>
+
+Total amount: <%= number_to_currency(@purchase.total_amount, unit: @business.currency) %>
+Amount paid: <%= number_to_currency(@purchase.amount_paid, unit: @business.currency) %>
+Outstanding balance: <%= number_to_currency(@purchase.balance_due, unit: @business.currency) %>
+
+We acknowledge the outstanding balance and are working towards settling it.
+
+Please contact us if you need to discuss the payment.
+
+The <%= @business.name %> Team
+Powered by StockPilot

@@ -1,0 +1,41 @@
+<div style="background:#f4f8f6;padding:35px 15px;font-family:Arial,sans-serif;color:#102f2b;">
+  <div style="max-width:650px;margin:0 auto;background:#ffffff;border-radius:14px;padding:35px;">
+
+    <h2 style="color:#176b55;text-align:center;">StockPilot</h2>
+
+    <h3>Daily Business Summary</h3>
+
+    <p>Hello <%= @business.user.name %>,</p>
+
+    <p>
+      Here is your business performance summary for
+      <strong><%= @business.name %></strong>.
+    </p>
+
+    <p style="color:#64746d;">
+      Report date: <%= @report_date.strftime("%d %B %Y") %>
+    </p>
+
+    <table style="width:100%;border-collapse:collapse;margin:20px 0;">
+      <tbody>
+        <% @summary.each do |label, value| %>
+          <tr>
+            <td style="padding:12px;border-bottom:1px solid #e5eee9;">
+              <%= label.to_s.humanize %>
+            </td>
+            <td style="padding:12px;text-align:right;border-bottom:1px solid #e5eee9;">
+              <strong><%= value %></strong>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <p>Thank you for managing your business with StockPilot.</p>
+
+    <p style="font-weight:bold;color:#176b55;">
+      The StockPilot Team
+    </p>
+
+  </div>
+</div>

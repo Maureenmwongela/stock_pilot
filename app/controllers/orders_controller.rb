@@ -42,6 +42,7 @@ class OrdersController < ApplicationController
       items: order_params[:items] || [],
       discount_amount: order_params[:discount_amount],
       expected_at: order_params[:expected_at],
+      due_date: order_params[:due_date],
       notes: order_params[:notes]
     )
 
@@ -60,6 +61,7 @@ class OrdersController < ApplicationController
   def show
     @order_items = @order.order_items.includes(:product)
   end
+
   def fulfil
     service = Orders::Fulfil.new(
       order: @order,
@@ -82,6 +84,7 @@ class OrdersController < ApplicationController
                   alert: service.errors.to_sentence
     end
   end
+
   def update
     new_status = order_params[:status]
 
@@ -123,6 +126,7 @@ class OrdersController < ApplicationController
       :customer_email,
       :discount_amount,
       :expected_at,
+      :due_date,
       :notes,
       :status,
       items: [:product_id, :quantity]

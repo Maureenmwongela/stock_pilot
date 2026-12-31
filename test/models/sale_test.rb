@@ -70,4 +70,55 @@ class SaleTest < ActiveSupport::TestCase
     assert_includes @sale.errors[:total_amount],
                     "must equal subtotal minus discount"
   end
+  test "overdue scope includes unpaid sales past their due date" do
+    @sale.update!(due_date: 2.days.ago.to_date)
+
+    assert_includes Sale.overdue, @sale
+    assert @sale.overdue?
+  end
+
+  test "overdue scope includes partially paid sales with a balance" do
+    @sale.update!(due_date: 2.days.ago.to_date)
+
+    @sale.sale_payments.create!(
+      user: @user,
+      amount: BigDecimal("4.00"),
+      payment_method: "cash",
+      paid_at: Time.current
+    )
+
+    @sale.refresh_payment_status!
+
+    assert_includes Sale.overdue, @sale
+  end
+
+  test "overdue scope excludes fully paid sales" do
+    @sale.update!(due_date: 2.days.ago.to_date)
+
+    @sale.sale_payments.create!(
+      user: @user,
+      amount: BigDecimal("9.99"),
+      payment_method: "cash",
+      paid_at: Time.current
+    )
+
+    @sale.refresh_payment_status!
+
+    assert_not_includes Sale.overdue, @sale
+  end
+
+  test "overdue scope excludes cancelled sales" do
+    @sale.update!(
+      due_date: 2.days.ago.to_date,
+      status: "cancelled"
+    )
+
+    assert_not_includes Sale.overdue, @sale
+  end
+
+  test "overdue scope excludes sales without a due date" do
+    @sale.update!(due_date: nil)
+
+    assert_not_includes Sale.overdue, @sale
+  end
 end

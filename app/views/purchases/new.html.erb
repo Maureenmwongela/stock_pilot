@@ -43,6 +43,14 @@
           <%= f.label :expected_at, "Expected Delivery Date" %>
           <%= f.datetime_local_field :expected_at %>
         </div>
+
+        <div class="sp-field">
+          <%= f.label :due_date, "Payment Due Date" %>
+          <%= f.date_field :due_date %>
+          <small class="sp-muted">
+            When payment to the supplier should be completed.
+          </small>
+        </div>
       </div>
     </div>
 
@@ -51,7 +59,8 @@
 
       <% if @products.any? %>
         <div id="purchase-items">
-        <% submitted_items = @submitted_items || [] %>
+          <% submitted_items = @submitted_items || [] %>
+
           <% 5.times do |index| %>
             <% item = submitted_items[index].is_a?(ActionController::Parameters) ? submitted_items[index].to_unsafe_h : (submitted_items[index].is_a?(Hash) ? submitted_items[index] : {}) %>
 

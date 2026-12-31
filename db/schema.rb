@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_30_154340) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -52,6 +52,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "currency", default: "KES", null: false
+    t.datetime "overdue_summary_sent_at"
+    t.datetime "daily_summary_sent_at"
+    t.boolean "low_stock_alerts_enabled", default: true, null: false
+    t.boolean "customer_payment_reminders_enabled", default: true, null: false
+    t.boolean "supplier_payment_reminders_enabled", default: true, null: false
+    t.boolean "overdue_summaries_enabled", default: true, null: false
+    t.boolean "daily_summaries_enabled", default: true, null: false
     t.index ["user_id"], name: "index_businesses_on_user_id"
   end
 
@@ -82,6 +89,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
     t.index ["user_id"], name: "index_expenses_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "expenses_amount_positive"
     t.check_constraint "category::text = ANY (ARRAY['rent'::character varying, 'salaries'::character varying, 'utilities'::character varying, 'transport'::character varying, 'marketing'::character varying, 'maintenance'::character varying, 'supplies'::character varying, 'taxes'::character varying, 'insurance'::character varying, 'other'::character varying]::text[])", name: "expenses_category_valid"
+  end
+
+  create_table "low_stock_alerts", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.bigint "business_id", null: false
+    t.datetime "alerted_at"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["business_id"], name: "index_low_stock_alerts_on_business_id"
+    t.index ["product_id"], name: "index_low_stock_alerts_one_active_per_product", unique: true, where: "(resolved_at IS NULL)"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -117,6 +135,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
     t.decimal "total_amount", precision: 12, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "due_date"
     t.index ["business_id", "created_at"], name: "index_orders_on_business_id_and_created_at"
     t.index ["business_id", "status"], name: "index_orders_on_business_id_and_status"
     t.index ["business_id"], name: "index_orders_on_business_id"
@@ -226,10 +245,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "due_date"
+    t.datetime "supplier_reminded_at"
     t.index ["business_id", "created_at"], name: "index_purchases_on_business_id_and_created_at"
     t.index ["business_id", "payment_status"], name: "index_purchases_on_business_id_and_payment_status"
     t.index ["business_id", "status"], name: "index_purchases_on_business_id_and_status"
     t.index ["business_id"], name: "index_purchases_on_business_id"
+    t.index ["due_date"], name: "index_purchases_on_due_date"
     t.index ["purchase_number"], name: "index_purchases_on_purchase_number", unique: true
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
     t.index ["user_id"], name: "index_purchases_on_user_id"
@@ -283,7 +305,13 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
     t.string "status", default: "unpaid", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "due_date"
+    t.string "customer_name"
+    t.string "customer_email"
+    t.string "customer_phone"
+    t.datetime "customer_reminded_at"
     t.index ["business_id"], name: "index_sales_on_business_id"
+    t.index ["due_date"], name: "index_sales_on_due_date"
     t.index ["receipt_number"], name: "index_sales_on_receipt_number", unique: true
     t.index ["user_id"], name: "index_sales_on_user_id"
     t.check_constraint "discount_amount <= subtotal", name: "sales_discount_within_subtotal"
@@ -379,6 +407,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_28_143757) do
   add_foreign_key "categories", "businesses"
   add_foreign_key "expenses", "businesses"
   add_foreign_key "expenses", "users"
+  add_foreign_key "low_stock_alerts", "businesses"
+  add_foreign_key "low_stock_alerts", "products"
   add_foreign_key "order_items", "orders", on_delete: :restrict
   add_foreign_key "order_items", "products", on_delete: :restrict
   add_foreign_key "orders", "businesses", on_delete: :restrict

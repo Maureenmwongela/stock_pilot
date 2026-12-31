@@ -3,9 +3,19 @@ module Sales
   class Create
     attr_reader :sale, :errors
 
-    def initialize(business:, user:, items:, discount_amount: 0,
-                   payment_amount: nil, payment_method: nil,
-                   payment_reference: nil)
+    def initialize(
+      business:,
+      user:,
+      items:,
+      discount_amount: 0,
+      payment_amount: nil,
+      payment_method: nil,
+      payment_reference: nil,
+      due_date: nil,
+      customer_name: nil,
+      customer_email: nil,
+      customer_phone: nil
+    )
       @business = business
       @user = user
       @items = items
@@ -13,6 +23,10 @@ module Sales
       @payment_amount = payment_amount
       @payment_method = payment_method
       @payment_reference = payment_reference
+      @due_date = due_date
+      @customer_name = customer_name
+      @customer_email = customer_email
+      @customer_phone = customer_phone
       @errors = []
       @sale = @business.sales.new
     end
@@ -81,7 +95,11 @@ module Sales
           discount_amount: discount,
           total_amount: total,
           sold_at: Time.current,
-          status: "unpaid"
+          status: "unpaid",
+          due_date: @due_date,
+          customer_name: @customer_name,
+          customer_email: @customer_email,
+          customer_phone: @customer_phone
         )
 
         @sale.save!

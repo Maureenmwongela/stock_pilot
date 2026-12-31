@@ -1,0 +1,20 @@
+STOCKPILOT
+Daily Business Summary
+
+Hello <%= @business.user.name %>,
+
+Here is your business performance summary for <%= @business.name %>.
+
+Report date: <%= @report_date.strftime("%d %B %Y") %>
+
+----------------------------------
+
+<% @summary.each do |label, value| %>
+<%= label.to_s.humanize %>: <%= value %>
+<% end %>
+
+----------------------------------
+
+Thank you for managing your business with StockPilot.
+
+The StockPilot Team

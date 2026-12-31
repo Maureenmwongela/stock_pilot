@@ -1,0 +1,39 @@
+StockPilot - Daily Overdue Payment Summary
+
+Hello <%= @business.user.name %>,
+
+Here is your overdue payment summary for <%= @business.name %>.
+
+CUSTOMER PAYMENTS OUTSTANDING
+----------------------------
+
+<% if @sales.any? %>
+<% @sales.each do |sale| %>
+Customer: <%= sale.customer_name.presence || "Walk-in customer" %>
+Receipt: <%= sale.receipt_number %>
+Due date: <%= sale.due_date.strftime("%d %b %Y") %>
+Outstanding balance: <%= number_to_currency(sale.balance_due, unit: @business.currency) %>
+
+<% end %>
+<% else %>
+No overdue customer payments.
+
+<% end %>
+SUPPLIER PAYMENTS OUTSTANDING
+-----------------------------
+
+<% if @purchases.any? %>
+<% @purchases.each do |purchase| %>
+Supplier: <%= purchase.supplier.name %>
+Purchase: <%= purchase.purchase_number %>
+Due date: <%= purchase.due_date.strftime("%d %b %Y") %>
+Outstanding balance: <%= number_to_currency(purchase.balance_due, unit: @business.currency) %>
+
+<% end %>
+<% else %>
+No overdue supplier payments.
+
+<% end %>
+Please review these outstanding balances and follow up where necessary.
+
+The StockPilot Team
